@@ -19,6 +19,14 @@ var obj = [
                     code: 'systemUser',
                 },
             },
+            {
+                path: 'register-apply',
+                component: () => import('@/pages/system/register-apply/List'),
+                meta: {
+                    title: '注册申请',
+                    code: 'registerApply',
+                },
+            },
             // {
             //     path: 'role',
             //     component: () => import('@/pages/system/role/list'),

@@ -2,6 +2,15 @@ export function wrapBlank(val) {
     return val.replace(/[ ]/g, '<br />')
 }
 
+// 手机号掩码：14201020102 => 142****0102
+export function mobileMask(val) {
+    const str = String(val == null ? '' : val)
+    if (/^1[3-9]\d{9}$/.test(str)) {
+        return str.slice(0, 3) + '****' + str.slice(7)
+    }
+    return str
+}
+
 export function filter2date(val) {
     let temp = ''
     try {

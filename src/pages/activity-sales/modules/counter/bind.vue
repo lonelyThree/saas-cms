@@ -93,7 +93,8 @@
         <el-table-column
             align="center"
             label="操作"
-            fixed="right" width="160"
+            fixed="right"
+            width="200"
          class-name="operation-cell">
             <template slot-scope="{row}">
 
@@ -101,7 +102,7 @@
 
                 <div class="operation-actions">
 
-                  <el-button type="text" size="mini" class="op-btn"
+                  <el-button type="text" size="mini" class="op-btn op-danger"
               :loading="openLoading"
               @click="statusClick(row, 2, '禁用')"
               v-if="row.status == 1"

@@ -1,57 +1,138 @@
 <template>
   <section class="login-page">
-    <div class="bg-decor" aria-hidden="true">
-      <div class="orb orb-a"></div>
-      <div class="orb orb-b"></div>
-      <div class="orb orb-c"></div>
-    </div>
-    <canvas ref="particles" class="particles" aria-hidden="true"></canvas>
+    <div class="login-ambient" aria-hidden="true"></div>
 
-    <div class="auth-container">
-      <div class="intro">
-        <span class="badge">药企数字化营销解决方案</span>
-        <h1 class="intro-title">{{ mode === 'login' ? '欢迎回来' : '免费注册体验账号' }}</h1>
-        <p class="intro-sub">
-          {{ mode === 'login' ? '登录后体验数字化动销服务' : '填写右侧信息，快速创建账号，开启终端动销数字化之旅' }}
-        </p>
-
-        <ul class="features">
-          <li v-for="f in features" :key="f.title" class="feature">
-            <span class="feature-icon" v-html="f.icon"></span>
-            <div>
-              <p class="feature-title">{{ f.title }}</p>
-              <p class="feature-desc">{{ f.desc }}</p>
+    <div class="login-shell">
+      <section :class="['login-visual', { 'is-login': mode === 'login' }]" aria-hidden="true">
+        <div class="login-visual-inner">
+          <span class="login-visual-badge">药企数字化营销解决方案</span>
+          <div class="login-visual-brand">
+            <div class="login-visual-copy">
+              <h2 class="login-visual-name">{{ mode === 'login' ? '欢迎回来' : '免费注册体验账号' }}</h2>
+              <p class="login-visual-desc">
+                {{ mode === 'login' ? '登陆后继续创建数字化动销活动' : '基于微信生态的数字化动销服务平台，产品培训动销一站式解决方案' }}
+              </p>
             </div>
-          </li>
-        </ul>
-      </div>
-
-      <div class="card-wrap">
-        <div class="card">
-          <div class="seg">
-            <button type="button" :class="['seg-btn', { active: mode === 'login' }]" @click="switchMode('login')">登录</button>
-            <button type="button" :class="['seg-btn', { active: mode === 'register' }]" @click="switchMode('register')">注册</button>
           </div>
 
-          <form class="form" novalidate @submit.prevent="onSubmit">
+          <div class="login-visual-stage">
+            <div class="login-visual-stage-scale">
+              <div class="login-floor">
+                <span class="login-floor__ring"></span>
+                <span class="login-floor__ring login-floor__ring--mid"></span>
+                <span class="login-floor__glow"></span>
+              </div>
+
+              <svg class="float-links" viewBox="0 0 560 400" fill="none" aria-hidden="true">
+                <path d="M200 140C255 165 305 210 340 255" stroke="rgba(16,179,90,0.28)" stroke-width="1.75" stroke-dasharray="5 7"/>
+                <path d="M170 255C230 275 285 285 350 265" stroke="rgba(16,179,90,0.18)" stroke-width="1.75" stroke-dasharray="5 7"/>
+                <path d="M340 120C360 170 355 210 330 250" stroke="rgba(91,141,239,0.22)" stroke-width="1.5" stroke-dasharray="4 6"/>
+                <circle cx="200" cy="140" r="3.5" fill="#10B35A"/>
+                <circle cx="340" cy="255" r="3.5" fill="#10B35A"/>
+                <circle cx="170" cy="255" r="3.5" fill="#56CC82"/>
+                <circle cx="350" cy="265" r="3.5" fill="#088C47"/>
+                <circle cx="340" cy="120" r="3" fill="#5B8DEF"/>
+              </svg>
+
+              <article class="float-card float-card--sku">
+                <header class="float-card__head">
+                  <span class="float-card__dot"></span>
+                  <span>60分钟快速接入</span>
+                </header>
+                <div class="float-card__rows">
+                  <div class="float-row">
+                    <span class="float-thumb"></span>
+                    <div class="float-row__meta">
+                      <strong>SAAS化部署</strong>
+                      <small>一键扫码授权即可开通账号</small>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="float-card float-card--stock">
+                <header class="float-card__head">
+                  <span class="float-card__dot float-card__dot--teal"></span>
+                  <span>重构药店动销</span>
+                </header>
+                <div class="float-metric">
+                  <div>
+                    <small>即刻连接店员</small>
+                    <strong class="metric-count">{{ formattedConnectedCount }}</strong>
+                  </div>
+                  <div class="float-spark" aria-hidden="true">
+                    <svg viewBox="0 0 88 36" preserveAspectRatio="none">
+                      <path d="M0 28 L14 22 L28 26 L42 12 L56 16 L70 8 L88 14" fill="none" stroke="#10B35A" stroke-width="2"/>
+                      <path d="M0 28 L14 22 L28 26 L42 12 L56 16 L70 8 L88 14 L88 36 L0 36 Z" fill="url(#stockFill)"/>
+                      <defs>
+                        <linearGradient id="stockFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#10B35A" stop-opacity="0.22"/>
+                          <stop offset="100%" stop-color="#10B35A" stop-opacity="0"/>
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </div>
+                </div>
+                <p class="float-note">一次活动沉淀企业私域</p>
+              </article>
+
+              <article class="float-card float-card--ops">
+                <header class="float-card__head">
+                  <span class="float-card__dot float-card__dot--amber"></span>
+                  <span>覆盖营销全链路</span>
+                </header>
+                <ul class="float-list">
+                  <li><i class="is-green"></i><span>产品培训</span></li>
+                  <li><i class="is-green"></i><span>动销活动</span></li>
+                  <li><i class="is-blue"></i><span>店员激励</span></li>
+                  <li><i class="is-blue"></i><span>贴柜培训</span></li>
+                </ul>
+              </article>
+
+              <article class="float-card float-card--config">
+                <header class="float-card__head">
+                  <span class="float-card__dot float-card__dot--blue"></span>
+                  <span>店员培训新范式</span>
+                </header>
+                <div class="float-chips">
+                  <span>AI模拟练</span>
+                  <span>有奖学习</span>
+                  <span>答题奖励</span>
+                  <span>在线考试</span>
+                  <span>效果追踪</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="login-panel-wrap" aria-label="登录">
+        <div class="login-panel">
+          <div class="auth-tabs">
+            <button type="button" :class="['auth-tab', { active: mode === 'login' }]" @click="switchMode('login')">登录</button>
+            <button type="button" :class="['auth-tab', { active: mode === 'register' }]" @click="switchMode('register')">注册</button>
+          </div>
+
+          <form class="login-form" novalidate @submit.prevent="onSubmit">
             <div v-if="mode === 'login'" class="field">
-              <label class="label" for="auth-account">账号</label>
+              <label class="field-label">账号</label>
               <div class="input-wrap">
                 <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>
                 </svg>
-                <input id="auth-account" v-model="account" class="input" placeholder="请输入账号" autocomplete="username" />
+                <input v-model="account" class="input" placeholder="请输入账号" autocomplete="username" />
               </div>
               <p v-if="errors.account" class="error">{{ errors.account }}</p>
             </div>
 
             <div v-if="mode === 'login'" class="field">
-              <label class="label" for="auth-password">密码</label>
+              <label class="field-label">密码</label>
               <div class="input-wrap">
                 <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>
                 </svg>
-                <input id="auth-password" v-model="password" class="input has-suffix" :type="showPassword ? 'text' : 'password'" placeholder="请输入密码" autocomplete="current-password" />
+                <input v-model="password" class="input has-suffix" :type="showPassword ? 'text' : 'password'" placeholder="请输入密码" autocomplete="current-password" />
                 <button type="button" class="eye-btn" :aria-label="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
                   <svg v-if="showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
@@ -68,86 +149,148 @@
               <p v-if="errors.password" class="error">{{ errors.password }}</p>
             </div>
 
-            <div v-if="mode === 'register'" class="field">
-              <label class="label" for="auth-name">姓名</label>
-              <div class="input-wrap">
-                <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>
+            <label v-if="mode === 'login'" class="remember-row">
+              <input type="checkbox" v-model="rememberAccount" /> 记住账号
+            </label>
+
+            <div v-if="mode === 'register' && submitted" class="register-success">
+              <span class="register-success__icon">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
                 </svg>
-                <input id="auth-name" v-model="name" class="input" placeholder="请输入姓名" autocomplete="name" />
-              </div>
-              <p v-if="errors.name" class="error">{{ errors.name }}</p>
+              </span>
+              <p class="register-success__title">提交成功</p>
+              <p class="register-success__desc">你的注册信息已提交，请等待工作人员审核！</p>
+              <button type="button" class="btn-secondary" @click="switchMode('login')">前往登录</button>
             </div>
 
-            <div v-if="mode === 'register'" class="field">
-              <label class="label" for="auth-phone">手机号</label>
-              <div class="input-wrap">
-                <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-                <input id="auth-phone" v-model="phone" class="input" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel" @input="phone = phone.replace(/\D/g, '')" />
-              </div>
-              <p v-if="errors.phone" class="error">{{ errors.phone }}</p>
-            </div>
+            <div v-if="mode === 'register' && !submitted" class="register-body">
+              <h2 v-if="step > 1" class="step-title">{{ stepTitles[step - 1] }}</h2>
 
-            <div v-if="mode === 'register'" class="field">
-              <label class="label" for="auth-captcha">图形验证码</label>
-              <div class="captcha-row">
-                <div class="input-wrap captcha-input">
-                  <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>
-                  </svg>
-                  <input id="auth-captcha" v-model="captchaInput" class="input uppercase" type="text" maxlength="4" placeholder="输入右图字符" autocomplete="off" />
+              <div v-if="step === 1" class="register-fields">
+                <div class="field">
+                  <label class="field-label">手机号码</label>
+                  <div class="input-wrap">
+                    <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                    <input v-model="phone" class="input" :class="{ invalid: errors.phone }" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel" @input="phone = phone.replace(/\D/g, ''); clearFieldError('phone')" />
+                  </div>
+                  <p v-if="errors.phone" class="error">{{ errors.phone }}</p>
                 </div>
-                <button type="button" class="captcha-img" title="看不清？点击刷新" aria-label="刷新图形验证码" @click="refreshCaptcha">
-                  <canvas ref="captchaCanvas" width="104" height="40"></canvas>
+
+                <div class="field">
+                  <label class="field-label">验证码</label>
+                  <div class="input-wrap">
+                    <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
+                    </svg>
+                    <input v-model="code" class="input has-suffix" :class="{ invalid: errors.code }" type="text" inputmode="numeric" maxlength="6" placeholder="请输入 6 位验证码" autocomplete="one-time-code" @input="code = code.replace(/\D/g, ''); clearFieldError('code')" />
+                    <button type="button" :class="['send-btn', { disabled: countdown > 0 }]" :disabled="countdown > 0 || registering" @click="openCaptcha">
+                      {{ countdown > 0 ? countdown + 's 后重发' : '获取验证码' }}
+                    </button>
+                  </div>
+                  <p v-if="errors.code" class="error">{{ errors.code }}</p>
+                  <p v-if="sendTip" class="tip">{{ sendTip }}</p>
+                </div>
+              </div>
+
+              <div v-if="step === 2" class="register-fields">
+                <div class="field">
+                  <label class="field-label">联系人</label>
+                  <div class="input-wrap">
+                    <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>
+                    </svg>
+                    <input v-model="name" class="input" :class="{ invalid: errors.name }" type="text" placeholder="请输入联系人姓名" autocomplete="name" @input="clearFieldError('name')" />
+                  </div>
+                  <p v-if="errors.name" class="error">{{ errors.name }}</p>
+                </div>
+
+                <div class="field">
+                  <label class="field-label">公司名称</label>
+                  <div class="input-wrap">
+                    <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>
+                    </svg>
+                    <input v-model="company" class="input" :class="{ invalid: errors.company }" type="text" placeholder="请输入公司名称" autocomplete="organization" @input="clearFieldError('company')" />
+                  </div>
+                  <p v-if="errors.company" class="error">{{ errors.company }}</p>
+                </div>
+              </div>
+
+              <div v-if="step === 3" class="register-fields">
+                <div class="field">
+                  <label class="field-label">登陆密码</label>
+                  <div class="input-wrap">
+                    <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>
+                    </svg>
+                    <input v-model="password" class="input has-suffix" :class="{ invalid: errors.password }" :type="showPassword ? 'text' : 'password'" placeholder="请设置登陆密码（至少 6 位）" autocomplete="new-password" @input="clearFieldError('password')" />
+                    <button type="button" class="eye-btn" :aria-label="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
+                      <svg v-if="showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0 .696 10.75 10.75 0 0 1 4.446 5.143"/><path d="m2 2 20 20"/>
+                      </svg>
+                      <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <p v-if="errors.password" class="error">{{ errors.password }}</p>
+                </div>
+
+                <div class="field">
+                  <label class="field-label">再次输入</label>
+                  <div class="input-wrap">
+                    <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>
+                    </svg>
+                    <input v-model="confirmPassword" class="input" :class="{ invalid: errors.confirm }" :type="showPassword ? 'text' : 'password'" placeholder="请再次输入登陆密码" autocomplete="new-password" @input="clearFieldError('confirm')" />
+                  </div>
+                  <p v-if="errors.confirm" class="error">{{ errors.confirm }}</p>
+                </div>
+              </div>
+
+              <div class="step-actions">
+                <button v-if="step > 1" type="button" class="btn-secondary" :disabled="registering" @click="prevStep">上一步</button>
+                <button type="button" class="submit" :disabled="registering" @click="step < 3 ? nextStep() : finishRegister()">
+                  {{ step < 3 ? '下一步' : '完成注册' }}
                 </button>
               </div>
-              <p v-if="errors.captcha" class="error">{{ errors.captcha }}</p>
             </div>
 
-            <div v-if="mode === 'register'" class="field">
-              <label class="label" for="auth-code">短信验证码</label>
-              <div class="input-wrap">
-                <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
-                </svg>
-                <input id="auth-code" v-model="code" class="input has-suffix" type="text" inputmode="numeric" maxlength="6" placeholder="请输入 6 位验证码" autocomplete="one-time-code" @input="code = code.replace(/\D/g, '')" />
-                <button type="button" :class="['send-btn', { disabled: countdown > 0 }]" :disabled="countdown > 0" @click="handleSendCode">
-                  {{ countdown > 0 ? countdown + 's 后重发' : '获取验证码' }}
-                </button>
-              </div>
-              <p v-if="errors.code" class="error">{{ errors.code }}</p>
-              <p v-if="sendTip" class="tip">{{ sendTip }}</p>
-            </div>
-
-            <div v-if="mode === 'register'" class="field">
-              <label class="label" for="auth-company">公司名称</label>
-              <div class="input-wrap">
-                <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>
-                </svg>
-                <input id="auth-company" v-model="company" class="input" placeholder="请输入公司名称" autocomplete="organization" />
-              </div>
-              <p v-if="errors.company" class="error">{{ errors.company }}</p>
-            </div>
-
-            <div v-if="notice" class="notice">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
-              </svg>
-              <span>{{ notice }}</span>
-            </div>
-
-            <button type="submit" class="submit" :disabled="submitting">{{ mode === 'login' ? '登 录' : '注 册' }}</button>
+            <button v-if="mode === 'login'" type="submit" class="submit" :disabled="submitting">登 录</button>
           </form>
 
           <p class="switch-line">
             {{ mode === 'login' ? '还没有账号？' : '已有账号？' }}
             <button type="button" class="switch-btn" @click="switchMode(mode === 'login' ? 'register' : 'login')">
-              {{ mode === 'login' ? '立即注册' : '直接登录' }}
+              {{ mode === 'login' ? '免费注册' : '直接登录' }}
             </button>
           </p>
+        </div>
+      </section>
+    </div>
+
+    <div v-if="captchaOpen" class="captcha-mask" role="dialog" aria-modal="true" aria-label="图形验证码安全验证" @click.self="captchaOpen = false">
+      <div class="captcha-dialog">
+        <div class="captcha-dialog__head">
+          <strong>安全验证</strong>
+          <button type="button" class="captcha-close" aria-label="关闭" @click="captchaOpen = false">×</button>
+        </div>
+        <p class="captcha-dialog__desc">请输入下图字符，完成验证后获取短信验证码</p>
+        <div class="captcha-row">
+          <div class="input-wrap">
+            <input v-model="captchaInput" class="input" :class="{ invalid: errors.captcha }" type="text" maxlength="4" placeholder="输入右侧字符" @input="clearFieldError('captcha')" @keydown.enter="confirmCaptcha" />
+          </div>
+          <button type="button" class="captcha-canvas-btn" title="看不清？点击刷新" @click="refreshCaptcha">
+            <img :src="captchaImage" alt="点击刷新验证码" />
+          </button>
+        </div>
+        <p v-if="errors.captcha" class="error">{{ errors.captcha }}</p>
+        <div class="captcha-actions">
+          <button type="button" class="btn-secondary" @click="captchaOpen = false">取消</button>
+          <button type="button" class="submit" @click="confirmCaptcha">确定</button>
         </div>
       </div>
     </div>
@@ -155,197 +298,363 @@
 </template>
 
 <script>
-const ICONS = {
-  zap: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-  users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-  trending: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>'
-}
-
-function genCaptcha() {
-  const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let s = ''
-  for (let i = 0; i < 4; i += 1) {
-    s += pool.charAt(Math.floor(Math.random() * pool.length))
-  }
-  return s
-}
+const REMEMBER_KEY = 'cms_login_remember_account'
+const CONNECTED_COUNT_TARGET = 100
 
 export default {
   name: 'Login',
   data() {
     return {
       mode: 'login',
+      step: 1,
+      stepTitles: ['', '请填写联系人信息', '请设置你的登陆密码'],
+      registerId: '',
+      verifyTicket: '',
+      verifiedMobile: '',
+      registering: false,
       account: '',
       password: '',
-      name: '',
       phone: '',
-      captchaInput: '',
-      captchaCode: '',
       code: '',
+      name: '',
       company: '',
+      confirmPassword: '',
       showPassword: false,
+      rememberAccount: false,
       countdown: 0,
       sendTip: '',
-      notice: '',
       submitting: false,
+      submitted: false,
+      captchaOpen: false,
+      captchaImage: '',
+      captchaId: '',
+      captchaInput: '',
       errors: {
         account: '',
         password: '',
-        name: '',
         phone: '',
-        captcha: '',
         code: '',
-        company: ''
+        name: '',
+        company: '',
+        confirm: '',
+        captcha: ''
       },
-      features: [
-        { icon: ICONS.zap, title: '60分钟快速接入', desc: 'SAAS 化部署，落地执行简单，扫码即可参加活动' },
-        { icon: ICONS.users, title: '连接百万终端店员', desc: '一次活动即可沉淀私域，触达数万店员' },
-        { icon: ICONS.trending, title: '全场景动销赋能', desc: '投票、案例征集、AI 晒单、贴柜培训，数据驱动增长' }
-      ],
       timer: null,
-      particleCleanup: null
+      connectedCount: 0,
+      countFrame: null
+    }
+  },
+  computed: {
+    formattedConnectedCount() {
+      return this.connectedCount + 'w+'
     }
   },
   mounted() {
-    this.captchaCode = genCaptcha()
-    this.drawCaptcha()
-    this.initParticles()
+    this.restoreRemember()
+    this.startConnectedCountAnimation()
+    if (this.$route.query.mode === 'register') {
+      this.mode = 'register'
+    }
+    if (this.mode === 'register') {
+      this.beginRegister()
+    }
   },
   beforeDestroy() {
     if (this.timer) clearInterval(this.timer)
-    if (this.particleCleanup) this.particleCleanup()
+    if (this.countFrame) cancelAnimationFrame(this.countFrame)
   },
   methods: {
+    startConnectedCountAnimation() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.connectedCount = CONNECTED_COUNT_TARGET
+        return
+      }
+      const duration = 1600
+      const startTime = performance.now()
+      const step = now => {
+        const progress = Math.min((now - startTime) / duration, 1)
+        const eased = 1 - Math.pow(1 - progress, 3)
+        this.connectedCount = Math.floor(CONNECTED_COUNT_TARGET * eased)
+        if (progress < 1) {
+          this.countFrame = requestAnimationFrame(step)
+        } else {
+          this.connectedCount = CONNECTED_COUNT_TARGET
+          this.countFrame = null
+        }
+      }
+      this.countFrame = requestAnimationFrame(step)
+    },
+    restoreRemember() {
+      try {
+        const saved = localStorage.getItem(REMEMBER_KEY)
+        if (!saved) return
+        this.account = saved
+        this.rememberAccount = true
+      } catch (e) {
+        // ignore
+      }
+    },
+    persistRemember() {
+      try {
+        if (this.rememberAccount) {
+          localStorage.setItem(REMEMBER_KEY, this.account)
+        } else {
+          localStorage.removeItem(REMEMBER_KEY)
+        }
+      } catch (e) {
+        // ignore
+      }
+    },
     switchMode(next) {
       if (next === this.mode) return
       this.mode = next
       this.clearErrors()
-      this.notice = ''
       this.sendTip = ''
       this.countdown = 0
+      this.captchaOpen = false
+      if (next === 'register') {
+        this.step = 1
+        this.submitted = false
+        this.phone = ''
+        this.code = ''
+        this.name = ''
+        this.company = ''
+        this.password = ''
+        this.confirmPassword = ''
+        this.beginRegister()
+      }
       if (this.timer) {
         clearInterval(this.timer)
         this.timer = null
-      }
-      if (next === 'register') {
-        this.captchaCode = genCaptcha()
-        this.$nextTick(() => this.drawCaptcha())
       }
     },
     clearErrors() {
       this.errors = {
         account: '',
         password: '',
-        name: '',
         phone: '',
-        captcha: '',
         code: '',
-        company: ''
+        name: '',
+        company: '',
+        confirm: '',
+        captcha: ''
       }
+    },
+    clearFieldError(key) {
+      this.errors[key] = ''
+    },
+    beginRegister(done) {
+      this.registerId = ''
+      this.verifiedMobile = ''
+      this.verifyTicket = ''
+      this.$http
+        .post(API.registerBegin, {}, true)
+        .then(res => {
+          if (res && res.code == 200 && res.data && res.data.registerId) {
+            this.registerId = res.data.registerId
+            if (typeof done === 'function') done()
+          } else {
+            this.$message.error((res && res.msg) || '注册初始化失败，请刷新页面重试')
+          }
+        })
+        .catch(() => {
+          this.$message.error('注册初始化失败，请稍后重试')
+        })
+    },
+    fetchCaptcha() {
+      if (!this.registerId) {
+        this.beginRegister(() => this.fetchCaptcha())
+        return
+      }
+      this.$http
+        .get(API.registerCaptcha, { registerId: this.registerId }, true)
+        .then(res => {
+          if (res && res.code == 200 && res.data && res.data.image) {
+            this.captchaId = res.data.captchaId
+            this.captchaImage = res.data.image
+          } else {
+            this.$message.error((res && res.msg) || '图形验证码获取失败')
+          }
+        })
+        .catch(() => {
+          this.$message.error('图形验证码获取失败，请稍后重试')
+        })
     },
     refreshCaptcha() {
-      this.captchaCode = genCaptcha()
       this.captchaInput = ''
-      this.drawCaptcha()
-    },
-    drawCaptcha() {
-      const canvas = this.$refs.captchaCanvas
-      if (!canvas) return
-      const ctx = canvas.getContext('2d')
-      const w = canvas.width
-      const h = canvas.height
-      ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = '#f2faf7'
-      ctx.fillRect(0, 0, w, h)
-      let i
-      for (i = 0; i < 4; i += 1) {
-        ctx.strokeStyle = 'rgba(22,131,108,' + (0.15 + Math.random() * 0.2).toFixed(3) + ')'
-        ctx.lineWidth = 1
-        ctx.beginPath()
-        ctx.moveTo(Math.random() * w, Math.random() * h)
-        ctx.lineTo(Math.random() * w, Math.random() * h)
-        ctx.stroke()
-      }
-      for (i = 0; i < 20; i += 1) {
-        ctx.fillStyle = 'rgba(71,85,105,' + (Math.random() * 0.3).toFixed(3) + ')'
-        ctx.beginPath()
-        ctx.arc(Math.random() * w, Math.random() * h, 1, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      const colors = ['#16836c', '#116957', '#0f453b', '#bc8420']
-      const chars = this.captchaCode.split('')
-      for (i = 0; i < chars.length; i += 1) {
-        ctx.save()
-        ctx.font = 'bold ' + (22 + Math.random() * 6) + 'px sans-serif'
-        ctx.fillStyle = colors[i % colors.length]
-        ctx.translate(16 + i * 24, h / 2 + 8)
-        ctx.rotate((Math.random() - 0.5) * 0.5)
-        ctx.fillText(chars[i], 0, 0)
-        ctx.restore()
-      }
-    },
-    handleSendCode() {
-      if (this.countdown > 0) return
-      this.errors.phone = ''
       this.errors.captcha = ''
+      this.fetchCaptcha()
+    },
+    openCaptcha() {
+      if (this.countdown > 0 || this.registering) return
       this.sendTip = ''
+      this.errors.phone = ''
       if (!/^1[3-9]\d{9}$/.test(this.phone.trim())) {
         this.errors.phone = '请先输入正确的 11 位手机号'
         return
       }
-      if (this.captchaInput.trim().toUpperCase() !== this.captchaCode) {
-        this.errors.captcha = '请先输入正确的图形验证码'
+      this.captchaOpen = true
+      this.refreshCaptcha()
+    },
+    confirmCaptcha() {
+      const captcha = this.captchaInput.trim()
+      if (!captcha) {
+        this.errors.captcha = '请输入图形验证码'
         return
       }
-      this.countdown = 60
-      this.sendTip = '静态演示环境，短信验证码未实际发送。'
-      this.refreshCaptcha()
+      this.$http
+        .post(API.registerSendSmsCode, {
+          registerId: this.registerId,
+          mobile: this.phone.trim(),
+          captchaId: this.captchaId,
+          captcha: captcha
+        }, true)
+        .then(res => {
+          if (res && res.code == 200) {
+            this.captchaOpen = false
+            this.errors.captcha = ''
+            this.startCountdown()
+          } else {
+            this.errors.captcha = (res && res.msg) || '验证码不正确，请重新输入'
+            this.captchaInput = ''
+            this.fetchCaptcha()
+          }
+        })
+        .catch(() => {
+          this.errors.captcha = '短信发送失败，请稍后重试'
+          this.captchaInput = ''
+          this.fetchCaptcha()
+        })
+    },
+    startCountdown() {
+      this.sendTip = '验证码已发送，请查收短信'
       if (this.timer) clearInterval(this.timer)
+      this.countdown = 60
       this.timer = setInterval(() => {
-        this.countdown -= 1
-        if (this.countdown <= 0) {
+        if (this.countdown <= 1) {
           clearInterval(this.timer)
           this.timer = null
+          this.countdown = 0
+        } else {
+          this.countdown -= 1
         }
       }, 1000)
+    },
+    validateStep(step) {
+      this.clearErrors()
+      if (step === 1) {
+        if (!/^1[3-9]\d{9}$/.test(this.phone.trim())) {
+          this.errors.phone = '请输入正确的 11 位手机号'
+        }
+        if (!/^\d{6}$/.test(this.code.trim())) {
+          this.errors.code = '请输入 6 位数字短信验证码'
+        }
+      }
+      if (step === 2) {
+        if (this.name.trim().length < 2) {
+          this.errors.name = '请输入联系人姓名（至少 2 个字）'
+        }
+        if (this.company.trim().length < 2) {
+          this.errors.company = '请输入公司名称'
+        }
+      }
+      if (step === 3) {
+        if (this.password.length < 6) {
+          this.errors.password = '请设置至少 6 位登陆密码'
+        }
+        if (!this.confirmPassword || this.confirmPassword !== this.password) {
+          this.errors.confirm = '两次输入的密码不一致'
+        }
+      }
+      const self = this
+      return !Object.keys(this.errors).some(key => Boolean(self.errors[key]))
+    },
+    nextStep() {
+      if (!this.validateStep(this.step) || this.registering) return
+      if (this.step === 1 && this.verifiedMobile === this.phone.trim()) {
+        this.step = 2
+        return
+      }
+      this.registering = true
+      if (this.step === 1) {
+        this.$http
+          .post(API.registerStep1, {
+            registerId: this.registerId,
+            mobile: this.phone.trim(),
+            code: this.code.trim()
+          }, true)
+          .then(res => {
+            this.registering = false
+            if (res && res.code == 200) {
+              if (res.data && res.data.ticket) this.verifyTicket = res.data.ticket
+              this.verifiedMobile = this.phone.trim()
+              this.clearErrors()
+              this.step = 2
+            } else {
+              this.errors.code = (res && res.msg) || '短信验证码校验失败'
+            }
+          })
+          .catch(() => {
+            this.registering = false
+            this.$message.error('验证失败，请稍后重试')
+          })
+      } else if (this.step === 2) {
+        this.$http
+          .post(API.registerStep2, {
+            registerId: this.registerId,
+            name: this.name.trim(),
+            company: this.company.trim()
+          }, true)
+          .then(res => {
+            this.registering = false
+            if (res && res.code == 200) {
+              this.clearErrors()
+              this.step = 3
+            } else {
+              this.$message.error((res && res.msg) || '信息保存失败')
+            }
+          })
+          .catch(() => {
+            this.registering = false
+            this.$message.error('信息保存失败，请稍后重试')
+          })
+      } else {
+        this.registering = false
+      }
+    },
+    prevStep() {
+      this.clearErrors()
+      this.step = Math.max(this.step - 1, 1)
+    },
+    finishRegister() {
+      if (!this.validateStep(3) || this.registering) return
+      this.registering = true
+      this.$http
+        .post(API.registerSubmit, {
+          registerId: this.registerId,
+          password: this.password,
+          confirmPassword: this.confirmPassword
+        }, true)
+        .then(res => {
+          this.registering = false
+          if (res && res.code == 200) {
+            this.submitted = true
+          } else {
+            this.$message.error((res && res.msg) || '注册提交失败')
+          }
+        })
+        .catch(() => {
+          this.registering = false
+          this.$message.error('注册提交失败，请稍后重试')
+        })
     },
     onSubmit() {
       if (this.mode === 'login') {
         this.login()
-      } else {
-        this.submitRegister()
       }
-    },
-    submitRegister() {
-      this.clearErrors()
-      this.notice = ''
-      let valid = true
-      if (this.name.trim().length < 2) {
-        this.errors.name = '请输入姓名（至少 2 个字）'
-        valid = false
-      }
-      if (!/^1[3-9]\d{9}$/.test(this.phone.trim())) {
-        this.errors.phone = '请输入正确的 11 位手机号'
-        valid = false
-      }
-      if (this.captchaInput.trim().toUpperCase() !== this.captchaCode) {
-        this.errors.captcha = '请输入正确的图形验证码'
-        valid = false
-      }
-      if (!/^\d{6}$/.test(this.code.trim())) {
-        this.errors.code = '请输入 6 位数字验证码'
-        valid = false
-      }
-      if (this.company.trim().length < 2) {
-        this.errors.company = '请输入公司名称'
-        valid = false
-      }
-      if (!valid) return
-      this.notice = '注册信息校验通过。当前为静态演示页面，信息未提交服务器。'
     },
     login() {
       this.clearErrors()
-      this.notice = ''
       if (this.account.trim() === '') {
         this.errors.account = '请填写账号'
         return
@@ -357,11 +666,12 @@ export default {
       this.submitting = true
       this.$http
         .post(API.login, {
-          name: this.account,
+          name: this.account.trim(),
           password: this.password
         })
         .then(res => {
           if (res.code == 200) {
+            this.persistRemember()
             this.$storage.set('PE_USER_INFO', res.data)
             this.GetMenuList()
           } else {
@@ -391,156 +701,6 @@ export default {
           this.submitting = false
           this.$message.error('获取菜单失败，请稍后重试')
         })
-    },
-    initParticles() {
-      const canvas = this.$refs.particles
-      if (!canvas) return
-      const ctx = canvas.getContext('2d')
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const LINK_DIST = 130
-      const MOUSE_DIST = 180
-      let particles = []
-      let raf = 0
-      let w = 0
-      let h = 0
-      let isDown = false
-      let linkRadius = MOUSE_DIST
-      const mouse = { x: -9999, y: -9999 }
-
-      function resize() {
-        const rect = canvas.getBoundingClientRect()
-        w = rect.width
-        h = rect.height
-        canvas.width = Math.floor(w * dpr)
-        canvas.height = Math.floor(h * dpr)
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-        const count = Math.min(90, Math.floor((w * h) / 16000))
-        particles = []
-        for (let i = 0; i < count; i += 1) {
-          particles.push({
-            x: Math.random() * w,
-            y: Math.random() * h,
-            vx: (Math.random() - 0.5) * 0.5,
-            vy: (Math.random() - 0.5) * 0.5,
-            r: 1.4 + Math.random() * 1.4,
-            gold: Math.random() < 0.14
-          })
-        }
-        if (reduced) draw()
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, w, h)
-        const linkDist = Math.min(400, LINK_DIST + Math.max(0, linkRadius - MOUSE_DIST) * 0.4)
-        let i
-        let j
-        for (i = 0; i < particles.length; i += 1) {
-          const p = particles[i]
-          for (j = i + 1; j < particles.length; j += 1) {
-            const q = particles[j]
-            const dist = Math.hypot(p.x - q.x, p.y - q.y)
-            if (dist < linkDist) {
-              const alpha = (1 - dist / linkDist) * (isDown ? 0.38 : 0.28)
-              ctx.strokeStyle = 'rgba(22,131,108,' + alpha.toFixed(3) + ')'
-              ctx.lineWidth = isDown ? 1.2 : 1
-              ctx.beginPath()
-              ctx.moveTo(p.x, p.y)
-              ctx.lineTo(q.x, q.y)
-              ctx.stroke()
-            }
-          }
-          const md = Math.hypot(p.x - mouse.x, p.y - mouse.y)
-          if (md < linkRadius) {
-            const ma = (1 - md / linkRadius) * (isDown ? 0.8 : 0.55)
-            ctx.strokeStyle = p.gold
-              ? 'rgba(223,166,51,' + ma.toFixed(3) + ')'
-              : 'rgba(22,131,108,' + ma.toFixed(3) + ')'
-            ctx.lineWidth = isDown ? 1.5 : 1.2
-            ctx.beginPath()
-            ctx.moveTo(p.x, p.y)
-            ctx.lineTo(mouse.x, mouse.y)
-            ctx.stroke()
-          }
-        }
-        for (i = 0; i < particles.length; i += 1) {
-          const n = particles[i]
-          ctx.fillStyle = n.gold ? 'rgba(223,166,51,0.55)' : 'rgba(22,131,108,0.45)'
-          ctx.beginPath()
-          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2)
-          ctx.fill()
-        }
-      }
-
-      function tick() {
-        const target = isDown ? Math.hypot(w, h) : MOUSE_DIST
-        linkRadius += (target - linkRadius) * 0.04
-        for (let i = 0; i < particles.length; i += 1) {
-          const p = particles[i]
-          p.x += p.vx
-          p.y += p.vy
-          if (isDown) {
-            const md = Math.hypot(p.x - mouse.x, p.y - mouse.y)
-            if (md < linkRadius && md > 24) {
-              p.x += (mouse.x - p.x) * 0.006
-              p.y += (mouse.y - p.y) * 0.006
-            }
-          }
-          if (p.x < -10) p.x = w + 10
-          else if (p.x > w + 10) p.x = -10
-          if (p.y < -10) p.y = h + 10
-          else if (p.y > h + 10) p.y = -10
-        }
-        draw()
-        raf = requestAnimationFrame(tick)
-      }
-
-      function setMouse(clientX, clientY) {
-        const rect = canvas.getBoundingClientRect()
-        mouse.x = clientX - rect.left
-        mouse.y = clientY - rect.top
-      }
-      function onMouseMove(e) { setMouse(e.clientX, e.clientY) }
-      function onMouseDown(e) { isDown = true; setMouse(e.clientX, e.clientY) }
-      function onMouseUp() { isDown = false }
-      function onMouseLeave() { isDown = false; mouse.x = -9999; mouse.y = -9999 }
-      function onTouchStart(e) {
-        const t = e.touches[0]
-        if (!t) return
-        isDown = true
-        setMouse(t.clientX, t.clientY)
-      }
-      function onTouchMove(e) {
-        const t = e.touches[0]
-        if (!t) return
-        setMouse(t.clientX, t.clientY)
-      }
-
-      resize()
-      window.addEventListener('resize', resize)
-      window.addEventListener('mousemove', onMouseMove, { passive: true })
-      window.addEventListener('mousedown', onMouseDown)
-      window.addEventListener('mouseup', onMouseUp)
-      document.addEventListener('mouseleave', onMouseLeave)
-      window.addEventListener('touchstart', onTouchStart, { passive: true })
-      window.addEventListener('touchmove', onTouchMove, { passive: true })
-      window.addEventListener('touchend', onMouseUp)
-
-      if (!reduced) {
-        raf = requestAnimationFrame(tick)
-      }
-
-      this.particleCleanup = () => {
-        cancelAnimationFrame(raf)
-        window.removeEventListener('resize', resize)
-        window.removeEventListener('mousemove', onMouseMove)
-        window.removeEventListener('mousedown', onMouseDown)
-        window.removeEventListener('mouseup', onMouseUp)
-        document.removeEventListener('mouseleave', onMouseLeave)
-        window.removeEventListener('touchstart', onTouchStart)
-        window.removeEventListener('touchmove', onTouchMove)
-        window.removeEventListener('touchend', onMouseUp)
-      }
     }
   }
 }
@@ -548,22 +708,15 @@ export default {
 
 <style scoped lang="scss">
 .login-page {
-  --brand-50: #f2faf7;
-  --brand-200: #bde7d8;
-  --brand-300: #8dd4bd;
-  --brand-400: #55ba9d;
-  --brand-500: #2fa184;
-  --brand-600: #16836c;
-  --brand-700: #116957;
-  --ink: #0a1d1a;
-  --gold-300: #f3d07c;
-  --slate-400: #94a3b8;
-  --slate-500: #64748b;
-  --slate-600: #475569;
-  --slate-700: #334155;
-  --slate-100: #f1f5f9;
-  --slate-200: #e2e8f0;
-  --red-600: #dc2626;
+  --ink: #1a2332;
+  --muted: #6b7785;
+  --line: #e6ebf0;
+  --panel: #ffffff;
+  --green: #10b35a;
+  --green-light: #56cc82;
+  --green-dark: #088c47;
+  --green-soft: #e9fbf1;
+  --login-panel-h: 420px;
 
   * {
     box-sizing: border-box;
@@ -571,477 +724,985 @@ export default {
 
   position: relative;
   width: 100%;
+  height: 100%;
   min-height: 100vh;
+  overflow: auto;
+  color: var(--ink);
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(180deg, #eaf1f8 0%, #f5f8fb 46%, #eef4f8 100%);
+}
+
+.login-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 58% 48% at 24% 46%, rgba(120, 168, 220, 0.16), transparent 70%),
+    radial-gradient(ellipse 42% 36% at 78% 28%, rgba(16, 179, 90, 0.07), transparent 66%),
+    radial-gradient(ellipse 55% 42% at 68% 88%, rgba(255, 255, 255, 0.95), transparent 72%);
+}
+
+.login-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(380px, 45fr);
+  align-items: center;
+}
+
+.login-visual {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  padding: 60px 20px;
-  background: linear-gradient(135deg, var(--brand-50) 0%, #ffffff 45%, rgba(243, 208, 124, 0.2) 100%);
+  padding: 48px 12px 48px 48px;
+}
+
+.login-visual-inner {
+  width: 100%;
+  max-width: 560px;
+}
+
+.login-visual-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 18px;
+  padding: 5px 14px;
+  border: 1px solid rgba(16, 179, 90, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.login-visual-brand {
+  margin-top: 14px;
+  margin-bottom: 16px;
+  max-width: 520px;
+}
+
+.login-visual-name {
+  margin: 2px 0 0;
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC',
-    'Microsoft YaHei', 'Segoe UI', sans-serif;
-  -webkit-font-smoothing: antialiased;
+}
 
-  button,
-  input {
-    font-family: inherit;
+.login-visual-desc {
+  margin: 10px 0 0;
+  max-width: 430px;
+  font-size: 14px;
+  line-height: 1.7;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: normal;
+}
+
+.login-visual-stage {
+  position: relative;
+  width: 100%;
+  height: var(--login-panel-h);
+  display: flex;
+  align-items: center;
+}
+
+.feature-panel {
+  width: 100%;
+  max-width: 520px;
+  padding: 26px 28px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 12px 32px rgba(26, 35, 50, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.feature-item + .feature-item {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid #edf1f5;
+}
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(16, 179, 90, 0.2);
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.feature-copy h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.feature-copy p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.login-visual-stage-scale {
+  position: relative;
+  width: 560px;
+  height: 400px;
+  transform: scale(0.8);
+  transform-origin: left center;
+  flex-shrink: 0;
+}
+
+.login-floor {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 10px;
+  height: 90px;
+  pointer-events: none;
+}
+
+.login-floor__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 78%;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(120, 160, 200, 0.28);
+  border-radius: 50%;
+}
+
+.login-floor__ring--mid {
+  width: 54%;
+  height: 22px;
+  border-color: rgba(16, 179, 90, 0.18);
+}
+
+.login-floor__glow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 18px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 179, 90, 0.14), transparent 72%);
+  filter: blur(10px);
+}
+
+.float-card {
+  position: absolute;
+  background: #fff;
+  border: 1px solid #e8eef4;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(26, 35, 50, 0.06), 0 2px 6px rgba(26, 35, 50, 0.04);
+  overflow: hidden;
+}
+
+.float-card--sku {
+  left: 6%;
+  top: 36px;
+  width: 318px;
+  padding: 14px;
+  animation: float-y 6.8s ease-in-out infinite;
+  z-index: 3;
+}
+
+.float-card--stock {
+  right: 6%;
+  top: 64px;
+  width: 196px;
+  padding: 12px 14px;
+  animation: float-y 7.4s ease-in-out infinite;
+  animation-delay: -1.2s;
+  z-index: 4;
+}
+
+.float-card--ops {
+  left: 12%;
+  bottom: 48px;
+  width: 228px;
+  padding: 12px 14px 10px;
+  animation: float-y 7s ease-in-out infinite;
+  animation-delay: -2.4s;
+  z-index: 2;
+}
+
+.float-card--config {
+  right: 10%;
+  bottom: 84px;
+  width: 188px;
+  padding: 12px 14px;
+  animation: float-y 7.4s ease-in-out infinite;
+  animation-delay: -0.6s;
+  z-index: 5;
+}
+
+.float-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.float-card__head em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.float-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.float-card__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(16, 179, 90, 0.15);
+  flex-shrink: 0;
+}
+
+.float-card__dot--teal {
+  background: #2bb3a3;
+  box-shadow: 0 0 0 3px rgba(43, 179, 163, 0.15);
+}
+
+.float-card__dot--amber {
+  background: #f0a020;
+  box-shadow: 0 0 0 3px rgba(240, 160, 32, 0.15);
+}
+
+.float-card__dot--blue {
+  background: #5b8def;
+  box-shadow: 0 0 0 3px rgba(91, 141, 239, 0.15);
+}
+
+.float-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.float-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #f5f8fb;
+}
+
+.float-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #b7e8c8, #6ecf91);
+}
+
+.float-thumb--alt {
+  background: linear-gradient(145deg, #ffd0c4, #f08a6e);
+}
+
+.float-row__meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.float-row__meta strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.float-row__meta small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.float-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.float-tag--ok {
+  color: var(--green-dark);
+  background: var(--green-soft);
+}
+
+.float-tag--warn {
+  color: #b7791f;
+  background: #fff6e5;
+}
+
+.float-metric {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.float-metric small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.float-metric strong {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.float-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.float-spark {
+  width: 88px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.float-spark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.float-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.float-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #445064;
+}
+
+.float-list i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+
+.float-list i.is-green {
+  background: var(--green);
+}
+
+.float-list i.is-blue {
+  background: #5b8def;
+}
+
+.float-list span {
+  flex: 1;
+}
+
+.float-list b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.float-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.float-chips span {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f3f6fa;
+  border: 1px solid #e7edf3;
+  font-size: 11px;
+  font-weight: 400;
+  color: #445064;
+}
+
+.float-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.login-panel-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 56px 40px 24px;
+}
+
+.login-panel {
+  width: 100%;
+  max-width: 420px;
+  min-height: var(--login-panel-h);
+  padding: 36px 36px 28px;
+  background: var(--panel);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 44px rgba(15, 23, 42, 0.07);
+  transform: translateX(-110px);
+}
+
+.auth-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  position: relative;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--green);
   }
 
-  button {
-    cursor: pointer;
+  &.active {
+    color: var(--green);
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--green);
+    }
+  }
+}
+
+.login-form .field + .field {
+  margin-top: 16px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.field-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #d8dee6;
+  border-radius: 2px;
+  padding: 0 14px 0 38px;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &::placeholder {
+    color: #9aa7b4;
   }
 
-  .bg-decor {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+  &:hover {
+    border-color: #c1cbd6;
   }
 
-  .orb {
-    position: absolute;
-    border-radius: 50%;
+  &:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 1px var(--green);
   }
 
-  .orb-a {
-    width: 448px;
-    height: 448px;
-    right: -128px;
-    top: -96px;
-    background: rgba(141, 212, 189, 0.3);
-    filter: blur(120px);
-    animation: floatSlow 9s ease-in-out infinite;
+  &.has-suffix {
+    padding-right: 86px;
+  }
+}
+
+.error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.tip {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--green-dark);
+}
+
+.remember-row {
+  margin: -2px 0 4px;
+
+  /deep/ .el-checkbox__label {
+    color: #445064;
+    font-size: 13px;
+    font-weight: 400;
   }
 
-  .orb-b {
-    width: 384px;
-    height: 384px;
-    left: -96px;
-    bottom: 0;
-    background: rgba(189, 231, 216, 0.5);
-    filter: blur(120px);
-    animation: floatSlower 12s ease-in-out infinite;
+  /deep/ .el-checkbox__input.is-checked .el-checkbox__inner {
+    background-color: var(--green);
+    border-color: var(--green);
   }
 
-  .orb-c {
-    width: 288px;
-    height: 288px;
-    left: 50%;
-    top: 33%;
-    transform: translateX(-50%);
-    background: rgba(243, 208, 124, 0.25);
-    filter: blur(100px);
+  /deep/ .el-checkbox__input.is-checked + .el-checkbox__label {
+    color: var(--green);
+  }
+}
+
+.send-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 30px;
+  border: 0;
+  border-radius: 2px;
+  padding: 0 10px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 400;
+
+  &:hover {
+    background: #d9f5e5;
   }
 
-  .particles {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
+  &.disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+}
+
+.eye-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+
+  &:hover {
+    color: var(--green);
+  }
+}
+
+.input.invalid {
+  border-color: #dc2626;
+}
+
+.register-body {
+  margin-top: 18px;
+}
+
+.step-title {
+  margin: 18px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.step-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+
+  .submit {
+    flex: 2;
+    margin-top: 0;
+  }
+}
+
+.btn-secondary {
+  flex: 1;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 14px;
+
+  &:hover {
+    border-color: var(--green);
+    color: var(--green);
+  }
+}
+
+.register-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 0;
+  text-align: center;
+}
+
+.register-success__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.register-success__title {
+  margin: 18px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.register-success__desc {
+  margin: 8px 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.captcha-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 29, 26, 0.45);
+}
+
+.captcha-dialog {
+  width: 100%;
+  max-width: 360px;
+  padding: 22px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(10, 29, 26, 0.25);
+}
+
+.captcha-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.captcha-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.captcha-dialog__desc {
+  margin: 12px 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.captcha-row {
+  display: flex;
+  gap: 10px;
+
+  .input-wrap {
+    flex: 1;
+  }
+}
+
+.captcha-canvas-btn {
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fff;
+  line-height: 0;
+
+  img {
+    display: block;
+    width: 120px;
+    height: 44px;
+    object-fit: cover;
+  }
+}
+
+.captcha-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+
+  .submit {
+    flex: 2;
+    margin-top: 0;
+  }
+}
+
+.submit {
+  width: 100%;
+  height: 46px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--green);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  box-shadow: none;
+  transition: background 0.2s ease;
+
+  &:hover,
+  &:focus {
+    background: var(--green-light);
   }
 
-  .auth-container {
-    position: relative;
-    width: 100%;
-    max-width: 1152px;
-    display: grid;
+  &:active {
+    background: var(--green-dark);
+  }
+
+  &:disabled {
+    background: #d9e2ec;
+    color: #8b98a5;
+    cursor: not-allowed;
+  }
+}
+
+.switch-line {
+  margin: 18px 0 0;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.switch-btn {
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 500;
+
+  &:hover {
+    color: var(--green-dark);
+  }
+}
+
+@media (max-width: 1080px) {
+  .login-shell {
     grid-template-columns: 1fr;
-    gap: 40px;
-    align-items: center;
   }
 
-  .intro {
-    text-align: center;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--brand-200);
-    background: rgba(255, 255, 255, 0.8);
-    color: var(--brand-700);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    padding: 4px 14px;
-    border-radius: 999px;
-  }
-
-  .intro-title {
-    margin: 20px 0 0;
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-  }
-
-  .intro-sub {
-    margin: 16px 0 0;
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--slate-500);
-  }
-
-  .features {
-    list-style: none;
-    margin: 40px 0 0;
-    padding: 0;
+  .login-visual {
     display: none;
   }
 
-  .feature {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    text-align: left;
-  }
-
-  .feature + .feature {
-    margin-top: 24px;
-  }
-
-  .feature-icon {
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
+  .login-panel-wrap {
+    min-height: 100vh;
+    padding: 48px 20px 40px;
     justify-content: center;
-    background: linear-gradient(135deg, var(--brand-600), var(--brand-400));
-    color: #fff;
-    box-shadow: 0 10px 15px -3px rgba(22, 131, 108, 0.2);
-
-    svg {
-      width: 20px;
-      height: 20px;
-    }
   }
 
-  .feature-title {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 600;
+  .login-panel {
+    padding: 28px 24px 22px;
+    min-height: 0;
+    transform: none;
   }
+}
 
-  .feature-desc {
-    margin: 4px 0 0;
-    font-size: 14px;
-    line-height: 1.7;
-    color: var(--slate-500);
-  }
+.login-visual-brand {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
 
-  .card-wrap {
-    width: 100%;
-    max-width: 448px;
-    margin: 0 auto;
-  }
+.login-visual-stage {
+  margin-top: -18px;
+}
 
-  .card {
-    background: #fff;
-    border: 1px solid var(--slate-200);
-    border-radius: 24px;
-    padding: 24px;
-    box-shadow: 0 20px 25px -5px rgba(22, 131, 108, 0.05), 0 8px 10px -6px rgba(22, 131, 108, 0.05);
-  }
+.login-visual.is-login .login-visual-stage {
+  margin-top: -24px;
+}
 
-  .seg {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    background: var(--slate-100);
-    border-radius: 12px;
-    padding: 4px;
-    font-size: 14px;
-    font-weight: 500;
-  }
+.login-visual-stage-scale {
+  transform: scale(1);
+}
 
-  .seg-btn {
-    border: 0;
-    background: transparent;
-    border-radius: 8px;
-    padding: 10px 0;
-    color: var(--slate-500);
-    font-size: 14px;
-    transition: all 0.2s;
+.float-card--sku {
+  left: 4%;
+  right: auto;
+  top: 28px;
+  bottom: auto;
+  width: 330px;
+}
 
-    &:hover {
-      color: var(--slate-700);
-    }
+.float-card--stock {
+  left: auto;
+  right: 4%;
+  top: 68px;
+  bottom: auto;
+  width: 240px;
+}
 
-    &.active {
-      background: #fff;
-      color: var(--brand-700);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
-    }
-  }
+.float-card--ops {
+  left: 8%;
+  right: auto;
+  top: auto;
+  bottom: 28px;
+  width: 230px;
+}
 
-  .form {
-    margin-top: 24px;
-  }
+.float-card--config {
+  left: auto;
+  right: 4%;
+  top: auto;
+  bottom: 20px;
+  width: 250px;
+}
 
-  .field + .field {
-    margin-top: 18px;
-  }
+.float-card__head {
+  font-size: 15px;
+}
 
-  .label {
-    display: block;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--slate-700);
-  }
+.float-row__meta strong {
+  font-size: 15px;
+}
 
-  .input-wrap {
-    position: relative;
-    margin-top: 6px;
-  }
+.float-row__meta small {
+  font-size: 12px;
+}
 
-  .field-icon {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 16px;
-    height: 16px;
-    color: var(--slate-400);
-    pointer-events: none;
-  }
+.float-note {
+  font-size: 12px;
+}
 
-  .input {
-    width: 100%;
-    height: 44px;
-    border: 1px solid var(--slate-200);
-    border-radius: 12px;
-    padding: 0 12px 0 36px;
-    font-size: 14px;
-    color: var(--ink);
-    background: #fff;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+.float-metric strong {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
 
-    &::placeholder {
-      color: var(--slate-400);
-    }
+.metric-count {
+  display: inline-block;
+  animation: count-pop 1.6s ease-out;
+}
 
-    &:focus {
-      border-color: var(--brand-500);
-      box-shadow: 0 0 0 3px rgba(22, 131, 108, 0.12);
-    }
+.float-spark {
+  width: 72px;
+}
 
-    &.has-suffix {
-      padding-right: 104px;
-    }
+@keyframes count-pop {
+  0% { opacity: 0.4; transform: translateY(4px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 
-    &.uppercase {
-      text-transform: uppercase;
-    }
-  }
+.float-list li {
+  font-size: 14px;
+}
 
-  .error {
-    margin: 6px 0 0;
-    font-size: 12px;
-    color: var(--red-600);
-  }
+.float-chips span {
+  font-size: 12px;
+}
 
-  .tip {
-    margin: 6px 0 0;
-    font-size: 12px;
-    color: var(--brand-600);
-  }
-
-  .captcha-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 6px;
-
-    .input-wrap {
-      margin-top: 0;
-    }
-  }
-
-  .captcha-input {
-    flex: 1;
-  }
-
-  .captcha-img {
-    flex-shrink: 0;
-    border: 1px solid var(--slate-200);
-    border-radius: 8px;
-    overflow: hidden;
-    padding: 0;
-    background: #fff;
-    line-height: 0;
-    transition: border-color 0.2s;
-
-    &:hover {
-      border-color: var(--brand-300);
-    }
-
-    canvas {
-      display: block;
-      width: 104px;
-      height: 40px;
-    }
-  }
-
-  .send-btn {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    border: 0;
-    background: transparent;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--brand-600);
-    transition: all 0.2s;
-
-    &:hover {
-      background: var(--brand-50);
-      color: var(--brand-700);
-    }
-
-    &.disabled {
-      color: var(--slate-400);
-      cursor: not-allowed;
-      background: transparent;
-    }
-  }
-
-  .eye-btn {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    border: 0;
-    background: transparent;
-    padding: 0;
-    color: var(--slate-400);
-    display: flex;
-    align-items: center;
-    transition: color 0.2s;
-
-    &:hover {
-      color: var(--brand-600);
-    }
-  }
-
-  .notice {
-    margin-top: 18px;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    border: 1px solid var(--brand-200);
-    background: var(--brand-50);
-    color: var(--brand-700);
-    border-radius: 12px;
-    padding: 12px 16px;
-    font-size: 12px;
-    line-height: 1.7;
-
-    svg {
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-  }
-
-  .submit {
-    margin-top: 20px;
-    width: 100%;
-    height: 44px;
-    border: 0;
-    border-radius: 12px;
-    background: linear-gradient(90deg, var(--brand-600), var(--brand-500));
-    color: #fff;
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: 0 10px 15px -3px rgba(22, 131, 108, 0.25);
-    transition: transform 0.2s;
-
-    &:hover {
-      transform: scale(1.02);
-    }
-
-    &:disabled {
-      opacity: 0.7;
-      transform: none;
-      cursor: not-allowed;
-    }
-  }
-
-  .switch-line {
-    margin: 20px 0 0;
-    text-align: center;
-    font-size: 12px;
-    color: var(--slate-400);
-  }
-
-  .switch-btn {
-    border: 0;
-    background: transparent;
-    padding: 0;
-    margin-left: 4px;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--brand-600);
-    transition: color 0.2s;
-
-    &:hover {
-      color: var(--brand-700);
-    }
-  }
-
-  @keyframes floatSlow {
-    0%, 100% { transform: translate(0, 0); }
-    50% { transform: translate(-24px, 20px); }
-  }
-
-  @keyframes floatSlower {
-    0%, 100% { transform: translate(0, 0); }
-    50% { transform: translate(20px, -24px); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .orb-a,
-    .orb-b,
-    .submit:hover {
-      animation: none;
-      transform: none;
-    }
-  }
-
-  @media (min-width: 640px) {
-    .intro-title {
-      font-size: 36px;
-    }
-
-    .card {
-      padding: 32px;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .auth-container {
-      grid-template-columns: 1fr 1fr;
-      gap: 64px;
-    }
-
-    .intro {
-      text-align: left;
-    }
-
-    .features {
-      display: block;
-    }
-
-    .card-wrap {
-      justify-self: end;
-      margin: 0;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .float-card--sku,
+  .float-card--stock,
+  .float-card--ops,
+  .float-card--config,
+  .metric-count {
+    animation: none;
   }
 }
 </style>

@@ -97,7 +97,8 @@
       <el-table-column
             align="center"
             label="操作"
-            fixed="right" width="160"
+            fixed="right"
+            width="200"
          class-name="operation-cell">
             <template slot-scope="{row}">
 
