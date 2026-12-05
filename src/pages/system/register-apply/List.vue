@@ -113,7 +113,7 @@
             </template>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" width="130" fixed="right" class-name="operation-cell">
+        <el-table-column label="操作" align="center" width="160" fixed="right" class-name="operation-cell">
           <template slot-scope="scope">
             <div class="operation-actions">
               <el-button
@@ -130,7 +130,14 @@
                 class="op-btn"
                 @click="openAudit(scope.row, false)"
               >拒绝</el-button>
-              <span v-if="scope.row.status !== 1">-</span>
+              <el-button
+                v-if="isVoidable(scope.row)"
+                type="text"
+                size="mini"
+                class="op-btn op-danger"
+                @click="voidApply(scope.row)"
+              >作废</el-button>
+              <span v-if="scope.row.status !== 1 && !isVoidable(scope.row)">-</span>
             </div>
           </template>
         </el-table-column>
@@ -223,6 +230,7 @@ export default {
         { label: '待审核', value: 1 },
         { label: '已通过', value: 2 },
         { label: '已拒绝', value: 3 },
+        { label: '已作废', value: 4 },
       ],
       roleOptions: [
         { label: '渠道管理员', value: 2 },
@@ -259,11 +267,11 @@ export default {
       return [start.getTime(), end.getTime()]
     },
     statusText(status) {
-      const map = { 0: '填写中', 1: '待审核', 2: '已通过', 3: '已拒绝' }
+      const map = { 0: '填写中', 1: '待审核', 2: '已通过', 3: '已拒绝', 4: '已作废' }
       return map[status] || '未知'
     },
     statusClass(status) {
-      const map = { 0: 'status-draft', 1: 'status-pending', 2: 'status-passed', 3: 'status-rejected' }
+      const map = { 0: 'status-draft', 1: 'status-pending', 2: 'status-passed', 3: 'status-rejected', 4: 'status-void' }
       return map[status] || ''
     },
     stepText(row) {
@@ -379,6 +387,27 @@ export default {
         this.$message.error('审核失败，请稍后重试')
       })
     },
+    isVoidable(row) {
+      return !!row.voidable
+    },
+    voidApply(row) {
+      this.$confirm(
+        `确认作废手机号 ${row.mobile} 的${row.status === 2 ? '已通过' : '待审核'}申请吗？作废后该手机号可重新注册。`,
+        '作废确认',
+        { type: 'warning' }
+      ).then(() => {
+        this.$http.post(API.registerApplyVoid, { id: row.id }).then(res => {
+          if (res && res.code === 200) {
+            this.$message.success('已作废')
+            this.getList()
+          } else {
+            this.$message.error((res && res.msg) || '作废失败')
+          }
+        }).catch(() => {
+          this.$message.error('作废失败，请稍后重试')
+        })
+      }).catch(() => {})
+    },
   },
 }
 </script>
@@ -396,6 +425,9 @@ export default {
   }
   .status-rejected {
     color: #f56c6c;
+  }
+  .status-void {
+    color: #909399;
   }
 }
 </style>

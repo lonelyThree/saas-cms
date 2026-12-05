@@ -37,6 +37,7 @@ var API = {
     registerSubmit: domain + 'RegisterSubmit',
     registerApplyList: domain + 'RegisterApplyList',
     registerApplyAudit: domain + 'RegisterApplyAudit',
+    registerApplyVoid: domain + 'RegisterApplyVoid',
 
     quickList: domain + 'QuickList',
 
