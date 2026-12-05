@@ -462,12 +462,8 @@ export default {
         })
     },
     fetchCaptcha() {
-      if (!this.registerId) {
-        this.beginRegister(() => this.fetchCaptcha())
-        return
-      }
       this.$http
-        .get(API.registerCaptcha, { registerId: this.registerId }, true)
+        .get(API.registerCaptcha, {}, true)
         .then(res => {
           if (res && res.code == 200 && res.data && res.data.image) {
             this.captchaId = res.data.captchaId
@@ -502,6 +498,13 @@ export default {
         this.errors.captcha = '请输入图形验证码'
         return
       }
+      if (!this.registerId) {
+        this.beginRegister(() => this.doSendSms(captcha))
+        return
+      }
+      this.doSendSms(captcha)
+    },
+    doSendSms(captcha) {
       this.$http
         .post(API.registerSendSmsCode, {
           registerId: this.registerId,

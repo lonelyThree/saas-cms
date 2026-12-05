@@ -62,9 +62,16 @@
       v-loading="loading"
       :style="{ width: '100%', 'margin-top': '15px' }"
     >
-        <el-table-column label="手机号" align="center" width="140">
+        <el-table-column align="center" width="160">
+          <template slot="header">
+            <span>手机号</span>
+            <el-button type="text" size="mini" style="padding: 0 4px;"
+              @click="showFullMobile = !showFullMobile">
+              {{ showFullMobile ? '隐藏' : '显示' }}
+            </el-button>
+          </template>
           <template slot-scope="scope">
-            {{ scope.row.mobile | mobileMask }}
+            {{ showFullMobile ? scope.row.mobile : (scope.row.mobile | mobileMask) }}
           </template>
         </el-table-column>
         <el-table-column label="联系人" prop="contact_name" align="center" width="110" />
@@ -149,7 +156,7 @@
     >
       <el-form :model="auditForm" :rules="auditRules" label-width="90px" ref="auditForm">
         <el-form-item label="手机号">
-          <span>{{ auditRow.mobile | mobileMask }}</span>
+          <span>{{ auditRow.mobile }}</span>
         </el-form-item>
         <el-form-item label="联系人">
           <span>{{ auditRow.contact_name }}</span>
@@ -201,6 +208,7 @@ export default {
   data() {
     return {
       loading: false,
+      showFullMobile: false,
       list: [],
       total: 0,
       dateRange: [],
