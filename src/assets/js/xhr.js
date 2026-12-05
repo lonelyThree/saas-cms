@@ -28,15 +28,15 @@ axios.interceptors.response.use(
     }
 )
 
-function processResponse(res) {
+function processResponse(res, isPublic) {
     if (res && res.status && res.status == 200) {
-        if (res.data.code == 1001) {
+        if (res.data.code == 1001 && !isPublic) {
             if ($storage.get('PE_USER_INFO')) {
                 $storage.clear()
                 $store.dispatch('clearMenuList')
                 $router.push({ name: 'Login' })
-                return { msg: '登录已过期，请重新登录' }
             }
+            return { msg: '登录已过期，请重新登录' }
         } else {
             return res.data
         }
@@ -46,24 +46,24 @@ function processResponse(res) {
     }
 }
 
-var post = (url, data) => {
+var post = (url, data, isPublic) => {
     return axios({
         method: 'post',
         url: url,
         data: data,
     }).then(res => {
-        return processResponse(res)
+        return processResponse(res, isPublic)
     })
 }
 
-var get = (url, params) => {
+var get = (url, params, isPublic) => {
     return axios({
         method: 'get',
         url: url,
         params: params,
     }).then(res => {
         // console.log("get-get-get-url", res)
-        return processResponse(res)
+        return processResponse(res, isPublic)
     })
 }
 

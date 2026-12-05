@@ -120,7 +120,8 @@
         <el-table-column
             align="center"
             label="操作"
-            fixed="right" width="160"
+            fixed="right"
+            width="200"
          class-name="operation-cell">
             <template slot-scope="{row}">
 
@@ -136,7 +137,7 @@
 
                   </el-button>
 
-                  <el-button type="text" size="mini" class="op-btn"
+                  <el-button type="text" size="mini" class="op-btn op-danger"
               :loading="openLoading"
               @click="statusClick(row, 2, '禁用')"
               v-if="row.status == 1"
@@ -146,17 +147,10 @@
 
                   </el-button>
 
-                  <el-dropdown trigger="click">
-
-                    <el-button type="text" size="mini" class="op-btn op-more">更多<i class="el-icon-arrow-down el-icon--right"></i></el-button>
-
-                    <el-dropdown-menu slot="dropdown">
-
-                      <el-dropdown-item @click.native="statusClick(row, 1, '启用')" v-if="row.status == 2">启用</el-dropdown-item>
-
-                    </el-dropdown-menu>
-
-                  </el-dropdown>
+                  <el-button type="text" size="mini" class="op-btn"
+                    @click="statusClick(row, 1, '启用')"
+                    v-if="row.status == 2"
+                  >启用</el-button>
 
                 </div>
 
