@@ -82,7 +82,8 @@
           <span v-else>{{ scope.row[item.key] }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="操作" fixed="right" width="160" class-name="operation-cell">
+      <el-table-column align="center" label="操作" fixed="right"
+      width="200" class-name="operation-cell">
         <template slot-scope="{row}">
 
 
@@ -99,19 +100,14 @@
               离店表单
             </el-button>
 
-            <el-dropdown trigger="click">
-
-              <el-button type="text" size="mini" class="op-btn op-more">更多<i class="el-icon-arrow-down el-icon--right"></i></el-button>
-
-              <el-dropdown-menu slot="dropdown">
-
-                <el-dropdown-item v-if="row.award_status == 7" @click.native="reviewClick(row)">人工审核</el-dropdown-item>
-
-                <el-dropdown-item v-if="row.award_status == 4" @click.native="sendclick(row)">发放奖励</el-dropdown-item>
-
-              </el-dropdown-menu>
-
-            </el-dropdown>
+            <el-button type="text" size="mini" class="op-btn"
+              @click="reviewClick(row)"
+              v-if="row.award_status == 7"
+            >人工审核</el-button>
+            <el-button type="text" size="mini" class="op-btn"
+              @click="sendclick(row)"
+              v-if="row.award_status == 4"
+            >发放奖励</el-button>
 
           </div>
 

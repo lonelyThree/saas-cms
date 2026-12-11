@@ -105,7 +105,8 @@
       <el-table-column
         align="center"
         label="操作"
-        fixed="right" width="160"
+        fixed="right"
+        width="200"
        class-name="operation-cell">
         <template slot-scope="{row}">
 
@@ -113,7 +114,7 @@
 
           <div class="operation-actions">
 
-            <el-button type="text" size="mini" class="op-btn"
+            <el-button type="text" size="mini" class="op-btn op-danger"
             :loading="openLoading"
             @click="statusClick(row, 2, '下架')"
             v-if="row.status == 1 || row.status == 9"
@@ -133,19 +134,14 @@
 
             </el-button>
 
-            <el-dropdown trigger="click">
-
-              <el-button type="text" size="mini" class="op-btn op-more">更多<i class="el-icon-arrow-down el-icon--right"></i></el-button>
-
-              <el-dropdown-menu slot="dropdown">
-
-                <el-dropdown-item @click.native="statusClick(row, 1, '上架')" v-if="row.status == 2">上架</el-dropdown-item>
-
-                <el-dropdown-item @click.native="statusClick(row, 9, '废弃')" v-if="row.status == 1 || row.status == 2">废弃</el-dropdown-item>
-
-              </el-dropdown-menu>
-
-            </el-dropdown>
+            <el-button type="text" size="mini" class="op-btn"
+              @click="statusClick(row, 1, '上架')"
+              v-if="row.status == 2"
+            >上架</el-button>
+            <el-button type="text" size="mini" class="op-btn op-danger"
+              @click="statusClick(row, 9, '废弃')"
+              v-if="row.status == 1 || row.status == 2"
+            >废弃</el-button>
 
           </div>
 

@@ -1,12 +1,12 @@
 var configObj = {
     local: {
-        domain:'https://rmkapi.ai-xbys.com/Admin/',// 'http://localhost:8888/Admin/',
+        domain:  'http://localhost:8888/Admin/',//'https://rmkapi.ai-xbys.com/Admin/',//
     },
     dev: {
         domain: 'http://localhost:8888/Admin/',
     },
     test: {
-        domain: 'http://rmkapi.ai-xbys.com/Admin/',
+        domain: 'https://rmkapi.ai-xbys.com/Admin/',
     },
     prod: {
         domain: 'https://rmkapi.ai-xbys.com/Admin/',
@@ -28,6 +28,16 @@ var API = {
     getMenuList: domain + 'GetMenuList',
     logout: domain + 'Logout',
     updatepwd: domain + 'UpdatePwd',
+
+    registerBegin: domain + 'RegisterBegin',
+    registerCaptcha: domain + 'RegisterCaptcha',
+    registerSendSmsCode: domain + 'RegisterSendSmsCode',
+    registerStep1: domain + 'RegisterStep1',
+    registerStep2: domain + 'RegisterStep2',
+    registerSubmit: domain + 'RegisterSubmit',
+    registerApplyList: domain + 'RegisterApplyList',
+    registerApplyAudit: domain + 'RegisterApplyAudit',
+    registerApplyVoid: domain + 'RegisterApplyVoid',
 
     quickList: domain + 'QuickList',
 
@@ -114,7 +124,6 @@ var API = {
 
     receiptAddress: domain + 'ReceiptAddress',
     receiptWarehouse: domain + 'ReceiptWarehouse',
-    receiptWarehouseIn: domain + 'ReceiptWarehouseIn',
     receiptWarehouseIn: domain + 'ReceiptWarehouseIn',
     receiptEditTime: domain + 'ReceiptEditTime',
 

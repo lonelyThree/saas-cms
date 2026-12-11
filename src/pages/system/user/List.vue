@@ -85,7 +85,7 @@
             <span v-else>{{ scope.row[item.key] }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" width="160" class-name="operation-cell">
+        <el-table-column label="操作" align="center" width="200" class-name="operation-cell">
           <template slot-scope="scope">
 
             <div class="operation-actions">
@@ -99,13 +99,14 @@
               v-if="scope.row.type == 5" @click="showActivityList(scope.row)" >
                 数据权限
               </el-button>
-              <el-dropdown trigger="click">
-                <el-button type="text" size="mini" class="op-btn op-more">更多<i class="el-icon-arrow-down el-icon--right"></i></el-button>
-                <el-dropdown-menu slot="dropdown">
-                  <el-dropdown-item @click.native="statusClick(scope.row, 2, '禁用')" v-if="scope.row.status == 1">禁用</el-dropdown-item>
-                  <el-dropdown-item @click.native="statusClick(scope.row, 1, '启用')" v-if="scope.row.status == 2">启用</el-dropdown-item>
-                </el-dropdown-menu>
-              </el-dropdown>
+              <el-button type="text" size="mini" class="op-btn op-danger"
+                @click="statusClick(scope.row, 2, '禁用')"
+                v-if="scope.row.status == 1"
+              >禁用</el-button>
+              <el-button type="text" size="mini" class="op-btn"
+                @click="statusClick(scope.row, 1, '启用')"
+                v-if="scope.row.status == 2"
+              >启用</el-button>
             </div>
 
 
@@ -396,7 +397,7 @@ export default {
 <style lang="scss" scoped>
 .container {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
 
   .table-box {
     padding-bottom: 20px;
