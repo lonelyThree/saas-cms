@@ -89,6 +89,10 @@
 
             <span v-else-if="item.key == 'award_type'">{{awardTypeMap[scope.row['award_type']]?awardTypeMap[scope.row['award_type']]:'--'}}</span>
             <span v-else-if="item.key == 'award_id'">{{awardIdMap[scope.row['award_id']]?awardIdMap[scope.row['award_id']]:'--'}}</span>
+            <span v-else-if="item.key == 'is_mock'">
+              <el-tag v-if="scope.row.is_mock == 1" type="warning" size="mini">模拟</el-tag>
+              <span v-else>--</span>
+            </span>
 
             <span v-else-if="item.key == 'status'">{{statusMap[scope.row['status']]?statusMap[scope.row['status']]:'--'}}</span>
             <span v-else>{{ scope.row[item.key] }}</span>
@@ -121,6 +125,8 @@
                  <el-dropdown-item @click.native="reviewClick(row)">人工审核</el-dropdown-item>
                  <el-dropdown-item @click.native="sendClick(row)" v-if="row.award_id < 1">发放奖项</el-dropdown-item>
                  <el-dropdown-item @click.native="voteNumEditClick(row)" v-if="popParams.vote_type == 2">评分</el-dropdown-item>
+                 <el-dropdown-item @click.native="displayVoteNumEditClick(row)">编辑展示票数</el-dropdown-item>
+                 <el-dropdown-item @click.native="posterRegenerateClick(row)">重新生成海报</el-dropdown-item>
                </el-dropdown-menu>
              </el-dropdown>
            </div>
@@ -226,6 +232,25 @@
       </el-form>
     </el-dialog>
 
+    <el-dialog :visible.sync="showEditDisplayVoteNumPopFlag" title="编辑展示票数" width="60%">
+      <el-alert title="展示票数仅用于前台展示和排名，不影响真实票数与发奖结算；不能小于真实票数。"
+        type="warning" effect="dark" :closable="false" style="margin-bottom: 20px"></el-alert>
+      <el-form :model="popDisplayVoteNumParams" :rules="displayVoteNumRules" ref="displayVoteNumForm" label-width="180px">
+        <el-form-item label="openid：" prop="openid">
+          <el-input v-model="popDisplayVoteNumParams.openid" style="width:500px" disabled></el-input>
+        </el-form-item>
+        <el-form-item label="真实票数：">
+          <el-input :value="popDisplayVoteNumParams.voteNum" style="width:500px" disabled></el-input>
+        </el-form-item>
+        <el-form-item label="展示票数：" prop="displayVoteNum">
+          <el-input-number v-model="popDisplayVoteNumParams.displayVoteNum" :max="1000000" :min="0"></el-input-number>
+        </el-form-item>
+        <el-form-item label="">
+          <el-button @click="submitDisplayVoteNumForm('displayVoteNumForm')" type="primary" :loading="displayVoteNumLoading">确定</el-button>
+        </el-form-item>
+      </el-form>
+    </el-dialog>
+
   </div>
 </template>
 <script>
@@ -266,7 +291,9 @@ export default {
         { label: '连锁名称', key: 'chainName' },
         { label: '门店名称', key: 'storeName' },
 
-        { label: '投票数/分', key: 'vote_num', sortable: 'custom' },
+        { label: '真实票数/分', key: 'vote_num', sortable: 'custom' },
+        { label: '展示票数', key: 'display_vote_num', sortable: 'custom' },
+        { label: '模拟案例', key: 'is_mock' },
          { label: '报名序号', key: 'vote_index', sortable: 'custom' },
         { label: '案例名称', key: 'name' },
         { label: '案例状态', key: 'status' },
@@ -358,6 +385,20 @@ export default {
       voteNumRules: {
         voteNum: [
           { required: true, message: '请输入评分', trigger: 'blur' }
+        ],
+      },
+
+      popDisplayVoteNumParams: {
+        voteId: 0,
+        openid: '',
+        voteNum: 0,
+        displayVoteNum: 0,
+      },
+      displayVoteNumLoading: false,
+      showEditDisplayVoteNumPopFlag: false,
+      displayVoteNumRules: {
+        displayVoteNum: [
+          { required: true, message: '请输入展示票数', trigger: 'blur' }
         ],
       },
     };
@@ -693,6 +734,67 @@ export default {
       this.popVoteNumParams.voteNum = row.vote_num
 
       this.showEditVoteNumPopFlag = true
+    },
+
+    displayVoteNumEditClick(row) {
+      this.popDisplayVoteNumParams.voteId = row.vote_id
+      this.popDisplayVoteNumParams.openid = row.openid
+      this.popDisplayVoteNumParams.voteNum = row.vote_num
+      this.popDisplayVoteNumParams.displayVoteNum = row.display_vote_num
+
+      this.showEditDisplayVoteNumPopFlag = true
+    },
+
+    submitDisplayVoteNumForm(formName) {
+      this.popDisplayVoteNumParams.voteId = this.popId
+      this.$refs[formName].validate((valid, object) => {
+        if (valid) {
+          if (this.popDisplayVoteNumParams.displayVoteNum < this.popDisplayVoteNumParams.voteNum) {
+            this.$message.error('展示票数不能小于真实票数')
+            return false
+          }
+          this.displayVoteNumLoading = true
+          this.$http.post(API.domain + "VoteEditDisplayVoteNum", this.popDisplayVoteNumParams).then(res => {
+            if (res.code === 200) {
+              this.$message.success('修改成功')
+              setTimeout(() => {
+                this.showEditDisplayVoteNumPopFlag = false
+                this.getList()
+              }, 1000);
+            } else {
+              this.$message.error(res.msg ? res.msg : '修改失败')
+            }
+            this.displayVoteNumLoading = false
+          }).catch(error => {
+            this.$message.error('修改失败')
+            this.displayVoteNumLoading = false
+          });
+        } else {
+          for (var i in object) {
+            this.$message.error(object[i][0].message)
+            return false
+          }
+          return false;
+        }
+      });
+    },
+
+    posterRegenerateClick(row) {
+      this.$http.post(API.domain + "VotePosterRegenerate", {
+        voteId: this.popId,
+        openid: row.openid,
+      }).then(res => {
+        if (res.code === 200) {
+          this.$message.success('海报已重新生成')
+          if (res.data && res.data.poster_url) {
+            this.$message.info(res.data.poster_url)
+          }
+        } else {
+          this.$message.error(res.msg ? res.msg : '生成失败')
+        }
+      }).catch(error => {
+        this.$message.error('生成失败')
+      });
     },
 
     changeAward(item) {

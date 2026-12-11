@@ -415,6 +415,12 @@ export default {
           theme_color: '#FF814D',
           font_color: '#333333',
           btn_name: '我要报名',
+          poster_bg_img: '',
+          vote_select_type: 1,
+          max_select_count: 0,
+          vote_total_limit: 1,
+          vote_daily_limit: 1,
+          admin_openids: '',
 
         }
         this.fileList=[]

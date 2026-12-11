@@ -45,6 +45,17 @@
 
           </el-form-item>
 
+      <el-form-item label="海报背景图：" prop="poster_bg_img">
+            <UploadSingleImg
+                uploadName="poster_bg_img"
+                :imgUrl="popParams.poster_bg_img"
+                :ossToken="aliyunOssToken"
+                @updateOssToken="updateOssToken"
+                @selectImg = "selectImg"
+              />
+            <div class="form-tip">用于生成邀请投票海报，留空则使用活动背景图</div>
+          </el-form-item>
+
 
       <el-form-item label="活动说明：" prop="content">
         <tinymce ref="tinymce" v-model="popParams.content" :width="700" :height="300" />
@@ -91,6 +102,34 @@
           <el-radio :label="3">案例征集</el-radio>
           <el-radio :label="4">评委打分</el-radio>
         </el-radio-group>
+      </el-form-item>
+
+      <el-form-item label="投票方式：" prop="vote_select_type">
+        <el-radio-group v-model="popParams.vote_select_type">
+          <el-radio :label="1">单选（每人限投一个案例）</el-radio>
+          <el-radio :label="2">多选</el-radio>
+        </el-radio-group>
+      </el-form-item>
+
+      <el-form-item label="最多可投案例数：" prop="max_select_count" v-if="popParams.vote_select_type == 2">
+        <el-input-number v-model="popParams.max_select_count" :min="0" :max="100"></el-input-number>
+        <div class="form-tip">多选时每人最多可投的案例数量，0 表示不限制</div>
+      </el-form-item>
+
+      <el-form-item label="每人每案例总票数：" prop="vote_total_limit">
+        <el-input-number v-model="popParams.vote_total_limit" :min="0" :max="10000"></el-input-number>
+        <div class="form-tip">同一用户对同一案例累计可投票数，0 表示默认 1 票</div>
+      </el-form-item>
+
+      <el-form-item label="每人每案例每日票数：" prop="vote_daily_limit">
+        <el-input-number v-model="popParams.vote_daily_limit" :min="0" :max="10000"></el-input-number>
+        <div class="form-tip">同一用户对同一案例每天可投票数，0 表示默认 1 票</div>
+      </el-form-item>
+
+      <el-form-item label="管理员白名单：" prop="admin_openids">
+        <el-input type="textarea" v-model="popParams.admin_openids" style="width:600px;" :rows="3"
+          placeholder="多个 openid 用英文逗号分隔，命中者可在 H5 报名页创建模拟案例"></el-input>
+        <div class="form-tip">仅白名单内的微信用户，访问带 admin=1 的报名链接时才能创建模拟案例</div>
       </el-form-item>
 
       <el-form-item label="排序模式：" prop="sort_type" v-if="popParams.vote_type == 4">
@@ -400,4 +439,11 @@ export default {
   },
 }
 </script>
-<style lang='scss' scoped></style>
+<style lang='scss' scoped>
+.form-tip {
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+</style>
