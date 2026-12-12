@@ -111,17 +111,24 @@
         </el-radio-group>
       </el-form-item>
 
+      <el-form-item label="投票限制：" prop="vote_rule_type">
+        <el-radio-group v-model="popParams.vote_rule_type">
+          <el-radio :label="1">每人一票（忽略下方票数限制）</el-radio>
+          <el-radio :label="2">灵活投票（按票数限制）</el-radio>
+        </el-radio-group>
+      </el-form-item>
+
       <el-form-item label="最多可投案例数：" prop="max_select_count" v-if="popParams.vote_select_type == 2">
         <el-input-number v-model="popParams.max_select_count" :min="0" :max="100"></el-input-number>
         <div class="form-tip">多选时每人最多可投的案例数量，0 表示不限制</div>
       </el-form-item>
 
-      <el-form-item label="每人每案例总票数：" prop="vote_total_limit">
+      <el-form-item label="每人每案例总票数：" prop="vote_total_limit" v-if="popParams.vote_rule_type == 2">
         <el-input-number v-model="popParams.vote_total_limit" :min="0" :max="10000"></el-input-number>
         <div class="form-tip">同一用户对同一案例累计可投票数，0 表示默认 1 票</div>
       </el-form-item>
 
-      <el-form-item label="每人每案例每日票数：" prop="vote_daily_limit">
+      <el-form-item label="每人每案例每日票数：" prop="vote_daily_limit" v-if="popParams.vote_rule_type == 2">
         <el-input-number v-model="popParams.vote_daily_limit" :min="0" :max="10000"></el-input-number>
         <div class="form-tip">同一用户对同一案例每天可投票数，0 表示默认 1 票</div>
       </el-form-item>
