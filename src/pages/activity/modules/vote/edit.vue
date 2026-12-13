@@ -390,6 +390,14 @@ export default {
         this.$message.error('请至少选择一个限制的行业类型');
         return;
       }
+      // 按当前规则清理不生效字段，避免隐藏字段残留旧值
+      if (this.popParams.vote_rule_type == 1) {
+        this.popParams.vote_total_limit = 1
+        this.popParams.vote_daily_limit = 1
+      }
+      if (this.popParams.vote_select_type == 1) {
+        this.popParams.max_select_count = 0
+      }
       this.$refs[formName].validate((valid, object) => {
         if (valid  && this.popParams.imgs && this.popParams.start_time <= this.popParams.end_time && this.popParams.vote_start_time <= this.popParams.vote_end_time
           && this.popParams.send_time >= this.popParams.vote_end_time

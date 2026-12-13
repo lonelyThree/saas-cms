@@ -292,7 +292,7 @@ export default {
         { label: '门店名称', key: 'storeName' },
 
         { label: '真实票数/分', key: 'vote_num', sortable: 'custom' },
-        { label: '展示票数', key: 'display_vote_num', sortable: 'custom' },
+        { label: '展示票数', key: 'display_vote_num' },
         { label: '模拟案例', key: 'is_mock' },
          { label: '报名序号', key: 'vote_index', sortable: 'custom' },
         { label: '案例名称', key: 'name' },
@@ -395,6 +395,7 @@ export default {
         displayVoteNum: 0,
       },
       displayVoteNumLoading: false,
+      posterRegenerating: false,
       showEditDisplayVoteNumPopFlag: false,
       displayVoteNumRules: {
         displayVoteNum: [
@@ -750,11 +751,14 @@ export default {
       this.$refs[formName].validate((valid, object) => {
         if (valid) {
           if (this.popDisplayVoteNumParams.displayVoteNum < this.popDisplayVoteNumParams.voteNum) {
-            this.$message.error('展示票数不能小于真实票数')
-            return false
+            this.$message.warning('展示票数小于当前缓存的真实票数，将以后端实时校验为准')
           }
           this.displayVoteNumLoading = true
-          this.$http.post(API.domain + "VoteEditDisplayVoteNum", this.popDisplayVoteNumParams).then(res => {
+          this.$http.post(API.domain + "VoteEditDisplayVoteNum", {
+            voteId: this.popDisplayVoteNumParams.voteId,
+            openid: this.popDisplayVoteNumParams.openid,
+            displayVoteNum: this.popDisplayVoteNumParams.displayVoteNum,
+          }).then(res => {
             if (res.code === 200) {
               this.$message.success('修改成功')
               setTimeout(() => {
@@ -780,6 +784,10 @@ export default {
     },
 
     posterRegenerateClick(row) {
+      if (this.posterRegenerating) {
+        return
+      }
+      this.posterRegenerating = true
       this.$http.post(API.domain + "VotePosterRegenerate", {
         voteId: this.popId,
         openid: row.openid,
@@ -794,6 +802,8 @@ export default {
         }
       }).catch(error => {
         this.$message.error('生成失败')
+      }).finally(() => {
+        this.posterRegenerating = false
       });
     },
 
