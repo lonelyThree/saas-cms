@@ -233,8 +233,8 @@
     </el-dialog>
 
     <el-dialog :visible.sync="showEditDisplayVoteNumPopFlag" title="编辑展示票数" width="60%">
-      <el-alert title="展示票数仅用于前台展示和排名，不影响真实票数与发奖结算；不能小于真实票数。"
-        type="warning" effect="dark" :closable="false" style="margin-bottom: 20px"></el-alert>
+      <el-alert title="展示票数仅用于前台展示和排名，不影响真实票数；不能小于真实票数，虚拟加分（展示票数-真实票数）不能超过 10000。"
+      type="warning" effect="dark" :closable="false" style="margin-bottom: 20px"></el-alert>
       <el-form :model="popDisplayVoteNumParams" :rules="displayVoteNumRules" ref="displayVoteNumForm" label-width="180px">
         <el-form-item label="openid：" prop="openid">
           <el-input v-model="popDisplayVoteNumParams.openid" style="width:500px" disabled></el-input>
@@ -243,7 +243,8 @@
           <el-input :value="popDisplayVoteNumParams.voteNum" style="width:500px" disabled></el-input>
         </el-form-item>
         <el-form-item label="展示票数：" prop="displayVoteNum">
-          <el-input-number v-model="popDisplayVoteNumParams.displayVoteNum" :max="1000000" :min="0"></el-input-number>
+          <el-input-number v-model="popDisplayVoteNumParams.displayVoteNum" :max="popDisplayVoteNumParams.voteNum + 10000" :min="popDisplayVoteNumParams.voteNum"></el-input-number>
+          <div class="form-tip">虚拟加分上限 10000，当前最多可填 {{ popDisplayVoteNumParams.voteNum + 10000 }}</div>
         </el-form-item>
         <el-form-item label="">
           <el-button @click="submitDisplayVoteNumForm('displayVoteNumForm')" type="primary" :loading="displayVoteNumLoading">确定</el-button>
@@ -750,6 +751,10 @@ export default {
       this.popDisplayVoteNumParams.voteId = this.popId
       this.$refs[formName].validate((valid, object) => {
         if (valid) {
+          if (this.popDisplayVoteNumParams.displayVoteNum > this.popDisplayVoteNumParams.voteNum + 10000) {
+            this.$message.error('虚拟加分不能超过 10000')
+            return false
+          }
           if (this.popDisplayVoteNumParams.displayVoteNum < this.popDisplayVoteNumParams.voteNum) {
             this.$message.warning('展示票数小于当前缓存的真实票数，将以后端实时校验为准')
           }
@@ -824,4 +829,11 @@ export default {
   },
 }
 </script>
-<style lang='scss' scoped></style>
+<style lang='scss' scoped>
+.form-tip {
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+</style>
