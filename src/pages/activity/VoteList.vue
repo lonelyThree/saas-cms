@@ -82,6 +82,13 @@
             type="primary">
             添加
           </el-button>
+          <el-button
+            @click="batchDeletePosterClick"
+            :disabled="!multipleSelection.length && !listQuery.placeId"
+            v-if="rollType == 1 || rollType == 2"
+            type="danger">
+            批量删除海报
+          </el-button>
         </el-form-item>
 
       </el-form>
@@ -93,8 +100,10 @@
       border
       fit
       highlight-current-row
+      @selection-change="handleSelectionChange"
       :style="{'width': '100%', 'margin-top': '15px'}"
     >
+      <el-table-column type="selection" width="45" align="center" />
       <el-table-column
         v-for="(item, index) in tableConfig"
         :key="index"
@@ -319,6 +328,7 @@ export default {
 
 
       tabList:[],
+      multipleSelection: [],
       tableConfig : [
         { label: 'ID', key: 'id' },
         { label: '渠道名称', key: 'placeName' },
@@ -389,6 +399,40 @@ export default {
   methods:{
     handleCopy(text, event) {
       clip(text, event)
+    },
+
+    handleSelectionChange(val) {
+      this.multipleSelection = val
+    },
+
+    batchDeletePosterClick() {
+      const voteIds = this.multipleSelection.map(row => row.id)
+      const placeId = this.listQuery.placeId || 0
+      if (!voteIds.length && !placeId) {
+        this.$message.warning('请选择活动或渠道')
+        return
+      }
+      const scopeText = voteIds.length ? `已选 ${voteIds.length} 个活动` : '当前渠道下全部活动'
+      this.$confirm(`此操作将删除${scopeText}的海报且不可恢复，是否继续？`, '提示', {
+        confirmButtonText: '删除',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.listLoading = true
+        this.$http.post(API.domain + "VotePosterBatchDelete", { placeId, voteIds }).then(res => {
+          this.listLoading = false
+          if (res.code === 200) {
+            const data = res.data || {}
+            this.$message.success(`已清理 ${data.cleared || 0} 个海报，OSS 删除 ${data.oss_deleted || 0} 个`)
+            this.getTabList()
+          } else {
+            this.$message.error(res.msg || '删除失败')
+          }
+        }).catch(() => {
+          this.listLoading = false
+          this.$message.error('删除失败')
+        })
+      }).catch(() => {})
     },
 
     userClick() {
