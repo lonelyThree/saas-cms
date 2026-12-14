@@ -84,6 +84,8 @@
         :width="item.width" :prop="item.key" :sortable="item.sortable">
         <template slot-scope="scope">
           <img width="60" :src="scope.row.avatar" alt="pic" v-if="item.key == 'avatar'" />
+          <img width="60" :src="scope.row.poster_url" alt="poster" v-else-if="item.key == 'poster_url' && scope.row.poster_url" />
+          <span v-else-if="item.key == 'poster_url'">--</span>
           <span v-else-if="item.key == 'create_at' ">{{ scope.row[item.key] * 1000, 3 |
             dateFormat }}</span>
 
@@ -285,6 +287,7 @@ export default {
 
         { label: 'ID', key: 'id' },
         { label: '头像', key: 'avatar', width: 100 },
+        { label: '海报', key: 'poster_url', width: 100 },
         { label: '粉丝openid', key: 'openid' },
         { label: '用户昵称', key: 'nickname' },
         { label: '用户名', key: 'user_name' },
@@ -800,7 +803,7 @@ export default {
         if (res.code === 200) {
           this.$message.success('海报已重新生成')
           if (res.data && res.data.poster_url) {
-            this.$message.info(res.data.poster_url)
+            this.$set(row, 'poster_url', res.data.poster_url)
           }
         } else {
           this.$message.error(res.msg ? res.msg : '生成失败')
