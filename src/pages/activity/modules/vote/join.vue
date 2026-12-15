@@ -296,7 +296,7 @@ export default {
         { label: '门店名称', key: 'storeName' },
 
         { label: '真实票数/分', key: 'vote_num', sortable: 'custom' },
-        { label: '展示票数', key: 'display_vote_num' },
+        { label: '展示票数', key: 'display_vote_num', sortable: 'custom' },
         { label: '模拟案例', key: 'is_mock' },
          { label: '报名序号', key: 'vote_index', sortable: 'custom' },
         { label: '案例名称', key: 'name' },
@@ -434,6 +434,13 @@ export default {
           this.listQuery.order = 1
         } else {
           this.listQuery.order = (obj.order == 'ascending' ? 5 : 6)
+        }
+
+      } else if ('display_vote_num' == obj.prop) {
+        if (!obj.order) {
+          this.listQuery.order = 1
+        } else {
+          this.listQuery.order = (obj.order == 'ascending' ? 7 : 8)
         }
 
       } else if ('create_at' == obj.prop) {
@@ -793,6 +800,7 @@ export default {
 
     posterRegenerateClick(row) {
       if (this.posterRegenerating) {
+        this.$message.warning('正在生成海报，请稍后')
         return
       }
       this.posterRegenerating = true
