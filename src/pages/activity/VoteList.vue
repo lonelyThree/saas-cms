@@ -212,6 +212,7 @@
       :page-size.sync="listQuery.limit"
       layout="prev, pager, next, jumper, ->, sizes, total"
       @current-change="handleCurrentChange"
+      @size-change="handleSizeChange"
     />
   </div>
     <voteEdit
@@ -587,6 +588,11 @@ export default {
 
      handleCurrentChange(page){
       this.listQuery.page = page
+      this.getTabList()
+    },
+     handleSizeChange(limit){
+      this.listQuery.page = 1
+      this.listQuery.limit = limit
       this.getTabList()
     },
 

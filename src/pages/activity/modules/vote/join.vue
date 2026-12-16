@@ -138,7 +138,7 @@
     </el-table>
     <el-pagination v-show="total > 0" :total="total" :current-page.sync="listQuery.page" :page-sizes="[5, 10, 20, 30, 50]"
       :page-size.sync="listQuery.limit" layout="prev, pager, next, jumper, ->, sizes, total"
-      @current-change="handleCurrentChange" />
+      @current-change="handleCurrentChange" @size-change="handleSizeChange" />
 
        <TopicDrawer :popTitle="topicDrawer.popTitle" :visible.sync="topicDrawer.visible" :infoList="topicDrawer.infoList" :loading="topicDrawer.loading" @closeDrawer="closeTopicDrawer" />
 
@@ -235,7 +235,7 @@
     </el-dialog>
 
     <el-dialog :visible.sync="showEditDisplayVoteNumPopFlag" title="编辑展示票数" width="60%">
-      <el-alert title="展示票数仅用于前台展示和排名，不影响真实票数；不能小于真实票数，虚拟加分（展示票数-真实票数）不能超过 10000。"
+      <el-alert title="展示票数用于前台展示、排名和票数奖金额计算；虚拟加分不会改变真实票数，但不能超过 10000。"
       type="warning" effect="dark" :closable="false" style="margin-bottom: 20px"></el-alert>
       <el-form :model="popDisplayVoteNumParams" :rules="displayVoteNumRules" ref="displayVoteNumForm" label-width="180px">
         <el-form-item label="openid：" prop="openid">
@@ -479,6 +479,11 @@ export default {
       this.listQuery.page = page
       this.getList()
     },
+    handleSizeChange(limit) {
+      this.listQuery.page = 1
+      this.listQuery.limit = limit
+      this.getList()
+    },
 
     getAwardList() {
       this.$http.get(API.domain+'VoteAwardList?op=search&voteId='+this.popId).then(res => {
@@ -525,11 +530,11 @@ export default {
     },
     download() {
       this.$http.download(API.voteUserExport,{...this.listQuery}).then(res => {
-        if (res.status != 200) {
+        if (!res || res.status != 200) {
           this.$message.error('导出失败')
           return
         }
-        if (res.data.type == 'application/json') {
+        if (res.data && res.data.type && String(res.data.type).indexOf('application/json') === 0) {
           let reader = new FileReader();
           reader.readAsText(res.data, "utf-8");
         reader.onload = (e) => {
@@ -541,11 +546,12 @@ export default {
 
 
         }
-        let fileName = decodeURIComponent(res.headers["content-disposition"].split("=")[1])
-        if (!res.data) { //data为axios返回的文件流
+        const disposition = res.headers && res.headers["content-disposition"]
+        if (!disposition || !res.data) { //data为axios返回的文件流
           this.$message.error('导出失败')
           return
         }
+        let fileName = decodeURIComponent(disposition.split("=")[1])
         const file = new Blob([res.data], { type: "application/vnd.ms-excel;charset=utf-8" });
         const url = URL.createObjectURL(file);
         const a = document.createElement("a");
@@ -554,40 +560,43 @@ export default {
             a.download = fileName //指定下载文件名
             a.click() //触发下载
             URL.revokeObjectURL(a.href) //释放URL对象
+      }).catch(error => {
+        this.$message.error('导出失败')
       })
 
     },
     showTopicClick(row, topicType) {
-       // ✅ 取消上一个还在飞行中的请求
-    if (this.abortController) {
-      this.abortController.abort();
-    }
-     this.abortController = new AbortController();
+      if (this.abortController) {
+        this.abortController.abort();
+      }
+      const controller = new AbortController();
+      this.abortController = controller;
       this.topicDrawer.visible = true
       this.topicDrawer.loading = true
-       this.topicDrawer.infoList = [];
-       this.topicDrawer.popTitle = row.user_name + '【' + row.storeName +  '】'+(topicType == 1 ? '报名表单详情' : '问卷表单详情')
-      this.$http.get(API.domain+"VoteUserFormInfo",{voteId:row.vote_id, openid:row.openid, topicType: topicType}, { signal: this.abortController.signal }).then(res => {
+      this.topicDrawer.infoList = [];
+      this.topicDrawer.popTitle = row.user_name + '【' + row.storeName + '】' + (topicType == 1 ? '报名表单详情' : '问卷表单详情')
+      this.$http.get(API.domain + "VoteUserFormInfo", { voteId: row.vote_id, openid: row.openid, topicType: topicType }, { signal: controller.signal }).then(res => {
+        if (controller !== this.abortController) {
+          return
+        }
         if (res.code == 200) {
           this.topicDrawer.infoList = res.data
-          this.topicDrawer.visible = true
         } else {
           this.$message.error(res.msg)
         }
         this.topicDrawer.loading = false
-      }) .catch(err => {
-        // 5️⃣ 区分主动取消和真正的网络错误
-        if (axios.isCancel(err) || (err && err.code === 'ERR_CANCELED')) {
-          // 主动取消的请求，什么都不做，静默处理
-          return;
+      }).catch(err => {
+        if (controller !== this.abortController || (err && err.code === 'ERR_CANCELED')) {
+          return
         }
         this.$message.error('网络请求失败，请重试');
-      })
-      .finally(() => {
-        this.topicDrawer.loading = false;
+      }).finally(() => {
+        if (controller === this.abortController) {
+          this.topicDrawer.loading = false;
+        }
       });
-
-    } ,// 关闭抽屉时也取消请求
+    },
+    // 关闭抽屉时也取消请求
   closeTopicDrawer() {
     // console.log('closeTopicDrawer===closeTopicDrawer');
     if (this.abortController) {
@@ -766,7 +775,8 @@ export default {
             return false
           }
           if (this.popDisplayVoteNumParams.displayVoteNum < this.popDisplayVoteNumParams.voteNum) {
-            this.$message.warning('展示票数小于当前缓存的真实票数，将以后端实时校验为准')
+            this.$message.error('展示票数不能小于真实票数')
+            return false
           }
           this.displayVoteNumLoading = true
           this.$http.post(API.domain + "VoteEditDisplayVoteNum", {
@@ -804,6 +814,7 @@ export default {
         return
       }
       this.posterRegenerating = true
+      const posterLoading = this.$loading({ fullscreen: true, text: '海报生成中...' })
       this.$http.post(API.domain + "VotePosterRegenerate", {
         voteId: this.popId,
         openid: row.openid,
@@ -819,6 +830,7 @@ export default {
       }).catch(error => {
         this.$message.error('生成失败')
       }).finally(() => {
+        posterLoading.close()
         this.posterRegenerating = false
       });
     },

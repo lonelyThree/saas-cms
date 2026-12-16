@@ -109,7 +109,7 @@
 
            <el-form-item label="奖励(分)：" prop="money" v-if="popParams.award_type!=4">
           <el-input-number v-model="popParams.money" :max="20000" :min="0" placeholder="0~20000"  :disabled="popParams.id > 0"></el-input-number>
-          <div class="tips" v-if="popParams.send_type == 3">票数除以1000的给予对应的奖励值</div>
+          <div class="tips" v-if="popParams.send_type == 3">票数奖按展示票数 × 奖项价值 / 1000 向上取整，展示票数包含虚拟加分</div>
         </el-form-item>
          
                     <el-form-item label="商品名称：" prop="title" v-if="popParams.award_type==4">

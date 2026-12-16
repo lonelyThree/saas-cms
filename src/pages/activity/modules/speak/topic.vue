@@ -199,7 +199,7 @@ export default {
         this.$message.info('暂不支持')
     },
     editClick(row) {
-        this.popParams = row
+        this.popParams = { ...row }
         this.popPopTitle = '编辑题目'
         this.showPopFlag = true
     },

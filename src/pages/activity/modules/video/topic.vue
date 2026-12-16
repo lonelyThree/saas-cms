@@ -420,7 +420,7 @@ export default {
       this.showPopFlag = true
     },
     editClick(row) {
-      this.popParams = row
+      this.popParams = { ...row }
       if(row.type == 1 || row.type == 3) {
         this.popParams.checkList = []
       } else {

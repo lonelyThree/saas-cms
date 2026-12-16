@@ -24,6 +24,9 @@ axios.interceptors.response.use(
         return response
     },
     error => {
+        if (error && (error.code === 'ERR_CANCELED' || error.__CANCEL__)) {
+            return Promise.reject(error)
+        }
         return Promise.resolve(error.response)
     }
 )
@@ -46,21 +49,23 @@ function processResponse(res) {
     }
 }
 
-var post = (url, data) => {
+var post = (url, data, config = {}) => {
     return axios({
         method: 'post',
         url: url,
         data: data,
+        ...config,
     }).then(res => {
         return processResponse(res)
     })
 }
 
-var get = (url, params) => {
+var get = (url, params, config = {}) => {
     return axios({
         method: 'get',
         url: url,
         params: params,
+        ...config,
     }).then(res => {
         // console.log("get-get-get-url", res)
         return processResponse(res)
@@ -78,12 +83,13 @@ var postForm = (url, data) => {
   })
 }
 
-var download = (url, params) => {
+var download = (url, params, config = {}) => {
     return axios({
         method: 'get',
         url: url,
         params: params,
         responseType: "blob", //定义为blob
+        ...config,
     }).then(res => {
         return res
     })

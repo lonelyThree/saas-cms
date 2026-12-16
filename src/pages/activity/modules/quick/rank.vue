@@ -396,25 +396,26 @@ export default {
     },
     // 成绩汇总导出（后端按筛选条件全量导出）
     downloadRank() {
-      this.$http.download(API.quickExport, {...this.listQuery}).then(res => {
-        if (res.status != 200) {
+      this.$http.download(API.quickExport, { ...this.listQuery }).then(res => {
+        if (!res || res.status != 200 || !res.data) {
           this.$message.error('导出失败')
           return
         }
-        if (res.data.type == 'application/json') {
-          let reader = new FileReader();
+        if (String(res.data.type || '').indexOf('application/json') === 0) {
+          const reader = new FileReader();
           reader.readAsText(res.data, "utf-8");
-          reader.onload = (e) => {
-            let parseObj = JSON.parse(reader.result);
+          reader.onload = () => {
+            const parseObj = JSON.parse(reader.result || '{}');
             this.$message.error(parseObj.msg ? parseObj.msg : '导出失败')
           };
           return
         }
-        let fileName = decodeURIComponent(res.headers["content-disposition"].split("=")[1])
-        if (!res.data) {
+        const disposition = res.headers && res.headers["content-disposition"]
+        if (!disposition) {
           this.$message.error('导出失败')
           return
         }
+        const fileName = decodeURIComponent(disposition.split("=")[1])
         const file = new Blob([res.data], { type: "application/vnd.ms-excel;charset=utf-8" });
         const url = URL.createObjectURL(file);
         const a = document.createElement("a");
@@ -423,6 +424,8 @@ export default {
         a.download = fileName
         a.click()
         URL.revokeObjectURL(a.href)
+      }).catch(error => {
+        this.$message.error('导出失败')
       })
     },
     getRankList() {

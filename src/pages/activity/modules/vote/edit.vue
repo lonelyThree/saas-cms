@@ -53,7 +53,7 @@
                 @updateOssToken="updateOssToken"
                 @selectImg = "selectImg"
               />
-            <div class="form-tip">用于生成邀请投票海报，留空则使用活动背景图</div>
+            <div class="form-tip">用于生成邀请投票海报，留空则不提供海报分享</div>
           </el-form-item>
 
 
@@ -124,13 +124,13 @@
       </el-form-item>
 
       <el-form-item label="每人每案例总票数：" prop="vote_total_limit" v-if="popParams.vote_rule_type == 2">
-        <el-input-number v-model="popParams.vote_total_limit" :min="0" :max="10000"></el-input-number>
-        <div class="form-tip">同一用户对同一案例累计可投票数，0 表示默认 1 票</div>
+        <el-input-number v-model="popParams.vote_total_limit" :min="1" :max="10000"></el-input-number>
+        <div class="form-tip">同一用户对同一案例累计可投票数，至少 1 票</div>
       </el-form-item>
 
       <el-form-item label="每人每案例每日票数：" prop="vote_daily_limit" v-if="popParams.vote_rule_type == 2">
-        <el-input-number v-model="popParams.vote_daily_limit" :min="0" :max="10000"></el-input-number>
-        <div class="form-tip">同一用户对同一案例每天可投票数，0 表示默认 1 票</div>
+        <el-input-number v-model="popParams.vote_daily_limit" :min="1" :max="10000"></el-input-number>
+        <div class="form-tip">同一用户对同一案例每天可投票数，至少 1 票，且不能大于总票数</div>
       </el-form-item>
 
       <el-form-item label="管理员白名单：" prop="admin_openids">
@@ -268,9 +268,6 @@ export default {
       multiple: false,
       limit: 1,
       rules: {
-        place_id: [
-          { required: true, message: '请选择渠道', trigger: 'change' }
-        ],
         title: [
           { required: true, message: '请输入活动名称', trigger: 'change' }
         ],
@@ -386,6 +383,10 @@ export default {
       }
     },
     submitForm(formName) {
+      if (this.rollType == 1 && !this.popParams.place_id) {
+        this.$message.error('请选择渠道');
+        return;
+      }
       if (this.popParams.auth_type == 1 && this.popParams.limit_business_type != 1 && this.popParams.limit_retail_type != 1 && this.popParams.limit_clinic_type != 1) {
         this.$message.error('请至少选择一个限制的行业类型');
         return;
@@ -397,6 +398,17 @@ export default {
       }
       if (this.popParams.vote_select_type == 1) {
         this.popParams.max_select_count = 0
+      }
+      if (this.popParams.admin_openids) {
+        this.popParams.admin_openids = this.popParams.admin_openids.replace(/，/g, ',').replace(/\s+/g, '')
+      }
+      if (this.popParams.vote_rule_type == 2) {
+        const totalLimit = Number(this.popParams.vote_total_limit)
+        const dailyLimit = Number(this.popParams.vote_daily_limit)
+        if (!totalLimit || !dailyLimit || dailyLimit > totalLimit) {
+          this.$message.error('灵活投票的每日票数必须大于 0 且不能大于总票数')
+          return
+        }
       }
       this.$refs[formName].validate((valid, object) => {
         if (valid  && this.popParams.imgs && this.popParams.start_time <= this.popParams.end_time && this.popParams.vote_start_time <= this.popParams.vote_end_time
