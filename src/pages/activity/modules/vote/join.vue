@@ -84,11 +84,17 @@
         :width="item.width" :prop="item.key" :sortable="item.sortable">
         <template slot-scope="scope">
           <img width="60" :src="scope.row.avatar" alt="pic" v-if="item.key == 'avatar'" />
+          <img width="60" :src="scope.row.poster_url" alt="poster" v-else-if="item.key == 'poster_url' && scope.row.poster_url" />
+          <span v-else-if="item.key == 'poster_url'">--</span>
           <span v-else-if="item.key == 'create_at' ">{{ scope.row[item.key] * 1000, 3 |
             dateFormat }}</span>
 
             <span v-else-if="item.key == 'award_type'">{{awardTypeMap[scope.row['award_type']]?awardTypeMap[scope.row['award_type']]:'--'}}</span>
             <span v-else-if="item.key == 'award_id'">{{awardIdMap[scope.row['award_id']]?awardIdMap[scope.row['award_id']]:'--'}}</span>
+            <span v-else-if="item.key == 'is_mock'">
+              <el-tag v-if="scope.row.is_mock == 1" type="warning" size="mini">模拟</el-tag>
+              <span v-else>--</span>
+            </span>
 
             <span v-else-if="item.key == 'status'">{{statusMap[scope.row['status']]?statusMap[scope.row['status']]:'--'}}</span>
             <span v-else>{{ scope.row[item.key] }}</span>
@@ -122,6 +128,8 @@
                  <el-dropdown-item @click.native="reviewClick(row)">人工审核</el-dropdown-item>
                  <el-dropdown-item @click.native="sendClick(row)" v-if="row.award_id < 1">发放奖项</el-dropdown-item>
                  <el-dropdown-item @click.native="voteNumEditClick(row)" v-if="popParams.vote_type == 2">评分</el-dropdown-item>
+                 <el-dropdown-item @click.native="displayVoteNumEditClick(row)">编辑展示票数</el-dropdown-item>
+                 <el-dropdown-item @click.native="posterRegenerateClick(row)">重新生成海报</el-dropdown-item>
                </el-dropdown-menu>
              </el-dropdown>
            </div>
@@ -131,7 +139,7 @@
     </el-table>
     <el-pagination v-show="total > 0" :total="total" :current-page.sync="listQuery.page" :page-sizes="[5, 10, 20, 30, 50]"
       :page-size.sync="listQuery.limit" layout="prev, pager, next, jumper, ->, sizes, total"
-      @current-change="handleCurrentChange" />
+      @current-change="handleCurrentChange" @size-change="handleSizeChange" />
 
        <TopicDrawer :popTitle="topicDrawer.popTitle" :visible.sync="topicDrawer.visible" :infoList="topicDrawer.infoList" :loading="topicDrawer.loading" @closeDrawer="closeTopicDrawer" />
 
@@ -227,6 +235,26 @@
       </el-form>
     </el-dialog>
 
+    <el-dialog :visible.sync="showEditDisplayVoteNumPopFlag" title="编辑展示票数" width="60%">
+      <el-alert title="展示票数用于前台展示、排名和票数奖金额计算；虚拟加分不会改变真实票数，但不能超过 10000。"
+      type="warning" effect="dark" :closable="false" style="margin-bottom: 20px"></el-alert>
+      <el-form :model="popDisplayVoteNumParams" :rules="displayVoteNumRules" ref="displayVoteNumForm" label-width="180px">
+        <el-form-item label="openid：" prop="openid">
+          <el-input v-model="popDisplayVoteNumParams.openid" style="width:500px" disabled></el-input>
+        </el-form-item>
+        <el-form-item label="真实票数：">
+          <el-input :value="popDisplayVoteNumParams.voteNum" style="width:500px" disabled></el-input>
+        </el-form-item>
+        <el-form-item label="展示票数：" prop="displayVoteNum">
+          <el-input-number v-model="popDisplayVoteNumParams.displayVoteNum" :max="popDisplayVoteNumParams.voteNum + 10000" :min="popDisplayVoteNumParams.voteNum"></el-input-number>
+          <div class="form-tip">虚拟加分上限 10000，当前最多可填 {{ popDisplayVoteNumParams.voteNum + 10000 }}</div>
+        </el-form-item>
+        <el-form-item label="">
+          <el-button @click="submitDisplayVoteNumForm('displayVoteNumForm')" type="primary" :loading="displayVoteNumLoading">确定</el-button>
+        </el-form-item>
+      </el-form>
+    </el-dialog>
+
   </div>
 </template>
 <script>
@@ -260,6 +288,7 @@ export default {
 
         { label: 'ID', key: 'id' },
         { label: '头像', key: 'avatar', width: 100 },
+        { label: '海报', key: 'poster_url', width: 100 },
         { label: '粉丝openid', key: 'openid' },
         { label: '用户昵称', key: 'nickname' },
         { label: '用户名', key: 'user_name' },
@@ -267,7 +296,9 @@ export default {
         { label: '连锁名称', key: 'chainName' },
         { label: '门店名称', key: 'storeName' },
 
-        { label: '投票数/分', key: 'vote_num', sortable: 'custom' },
+        { label: '真实票数/分', key: 'vote_num', sortable: 'custom' },
+        { label: '展示票数', key: 'display_vote_num', sortable: 'custom' },
+        { label: '模拟案例', key: 'is_mock' },
          { label: '报名序号', key: 'vote_index', sortable: 'custom' },
         { label: '案例名称', key: 'name' },
         { label: '案例状态', key: 'status' },
@@ -361,6 +392,21 @@ export default {
           { required: true, message: '请输入评分', trigger: 'blur' }
         ],
       },
+
+      popDisplayVoteNumParams: {
+        voteId: 0,
+        openid: '',
+        voteNum: 0,
+        displayVoteNum: 0,
+      },
+      displayVoteNumLoading: false,
+      posterRegenerating: false,
+      showEditDisplayVoteNumPopFlag: false,
+      displayVoteNumRules: {
+        displayVoteNum: [
+          { required: true, message: '请输入展示票数', trigger: 'blur' }
+        ],
+      },
     };
   },
   created() {
@@ -389,6 +435,13 @@ export default {
           this.listQuery.order = 1
         } else {
           this.listQuery.order = (obj.order == 'ascending' ? 5 : 6)
+        }
+
+      } else if ('display_vote_num' == obj.prop) {
+        if (!obj.order) {
+          this.listQuery.order = 1
+        } else {
+          this.listQuery.order = (obj.order == 'ascending' ? 7 : 8)
         }
 
       } else if ('create_at' == obj.prop) {
@@ -425,6 +478,11 @@ export default {
     },
     handleCurrentChange(page) {
       this.listQuery.page = page
+      this.getList()
+    },
+    handleSizeChange(limit) {
+      this.listQuery.page = 1
+      this.listQuery.limit = limit
       this.getList()
     },
 
@@ -473,11 +531,11 @@ export default {
     },
     download() {
       this.$http.download(API.voteUserExport,{...this.listQuery}).then(res => {
-        if (res.status != 200) {
+        if (!res || res.status != 200) {
           this.$message.error('导出失败')
           return
         }
-        if (res.data.type == 'application/json') {
+        if (res.data && res.data.type && String(res.data.type).indexOf('application/json') === 0) {
           let reader = new FileReader();
           reader.readAsText(res.data, "utf-8");
         reader.onload = (e) => {
@@ -489,11 +547,12 @@ export default {
 
 
         }
-        let fileName = decodeURIComponent(res.headers["content-disposition"].split("=")[1])
-        if (!res.data) { //data为axios返回的文件流
+        const disposition = res.headers && res.headers["content-disposition"]
+        if (!disposition || !res.data) { //data为axios返回的文件流
           this.$message.error('导出失败')
           return
         }
+        let fileName = decodeURIComponent(disposition.split("=")[1])
         const file = new Blob([res.data], { type: "application/vnd.ms-excel;charset=utf-8" });
         const url = URL.createObjectURL(file);
         const a = document.createElement("a");
@@ -502,40 +561,43 @@ export default {
             a.download = fileName //指定下载文件名
             a.click() //触发下载
             URL.revokeObjectURL(a.href) //释放URL对象
+      }).catch(error => {
+        this.$message.error('导出失败')
       })
 
     },
     showTopicClick(row, topicType) {
-       // ✅ 取消上一个还在飞行中的请求
-    if (this.abortController) {
-      this.abortController.abort();
-    }
-     this.abortController = new AbortController();
+      if (this.abortController) {
+        this.abortController.abort();
+      }
+      const controller = new AbortController();
+      this.abortController = controller;
       this.topicDrawer.visible = true
       this.topicDrawer.loading = true
-       this.topicDrawer.infoList = [];
-       this.topicDrawer.popTitle = row.user_name + '【' + row.storeName +  '】'+(topicType == 1 ? '报名表单详情' : '问卷表单详情')
-      this.$http.get(API.domain+"VoteUserFormInfo",{voteId:row.vote_id, openid:row.openid, topicType: topicType}, { signal: this.abortController.signal }).then(res => {
+      this.topicDrawer.infoList = [];
+      this.topicDrawer.popTitle = row.user_name + '【' + row.storeName + '】' + (topicType == 1 ? '报名表单详情' : '问卷表单详情')
+      this.$http.get(API.domain + "VoteUserFormInfo", { voteId: row.vote_id, openid: row.openid, topicType: topicType }, { signal: controller.signal }).then(res => {
+        if (controller !== this.abortController) {
+          return
+        }
         if (res.code == 200) {
           this.topicDrawer.infoList = res.data
-          this.topicDrawer.visible = true
         } else {
           this.$message.error(res.msg)
         }
         this.topicDrawer.loading = false
-      }) .catch(err => {
-        // 5️⃣ 区分主动取消和真正的网络错误
-        if (axios.isCancel(err) || (err && err.code === 'ERR_CANCELED')) {
-          // 主动取消的请求，什么都不做，静默处理
-          return;
+      }).catch(err => {
+        if (controller !== this.abortController || (err && err.code === 'ERR_CANCELED')) {
+          return
         }
         this.$message.error('网络请求失败，请重试');
-      })
-      .finally(() => {
-        this.topicDrawer.loading = false;
+      }).finally(() => {
+        if (controller === this.abortController) {
+          this.topicDrawer.loading = false;
+        }
       });
-
-    } ,// 关闭抽屉时也取消请求
+    },
+    // 关闭抽屉时也取消请求
   closeTopicDrawer() {
     // console.log('closeTopicDrawer===closeTopicDrawer');
     if (this.abortController) {
@@ -696,6 +758,84 @@ export default {
       this.showEditVoteNumPopFlag = true
     },
 
+    displayVoteNumEditClick(row) {
+      this.popDisplayVoteNumParams.voteId = row.vote_id
+      this.popDisplayVoteNumParams.openid = row.openid
+      this.popDisplayVoteNumParams.voteNum = row.vote_num
+      this.popDisplayVoteNumParams.displayVoteNum = row.display_vote_num
+
+      this.showEditDisplayVoteNumPopFlag = true
+    },
+
+    submitDisplayVoteNumForm(formName) {
+      this.popDisplayVoteNumParams.voteId = this.popId
+      this.$refs[formName].validate((valid, object) => {
+        if (valid) {
+          if (this.popDisplayVoteNumParams.displayVoteNum > this.popDisplayVoteNumParams.voteNum + 10000) {
+            this.$message.error('虚拟加分不能超过 10000')
+            return false
+          }
+          if (this.popDisplayVoteNumParams.displayVoteNum < this.popDisplayVoteNumParams.voteNum) {
+            this.$message.error('展示票数不能小于真实票数')
+            return false
+          }
+          this.displayVoteNumLoading = true
+          this.$http.post(API.domain + "VoteEditDisplayVoteNum", {
+            voteId: this.popDisplayVoteNumParams.voteId,
+            openid: this.popDisplayVoteNumParams.openid,
+            displayVoteNum: this.popDisplayVoteNumParams.displayVoteNum,
+          }).then(res => {
+            if (res.code === 200) {
+              this.$message.success('修改成功')
+              setTimeout(() => {
+                this.showEditDisplayVoteNumPopFlag = false
+                this.getList()
+              }, 1000);
+            } else {
+              this.$message.error(res.msg ? res.msg : '修改失败')
+            }
+            this.displayVoteNumLoading = false
+          }).catch(error => {
+            this.$message.error('修改失败')
+            this.displayVoteNumLoading = false
+          });
+        } else {
+          for (var i in object) {
+            this.$message.error(object[i][0].message)
+            return false
+          }
+          return false;
+        }
+      });
+    },
+
+    posterRegenerateClick(row) {
+      if (this.posterRegenerating) {
+        this.$message.warning('正在生成海报，请稍后')
+        return
+      }
+      this.posterRegenerating = true
+      const posterLoading = this.$loading({ fullscreen: true, text: '海报生成中...' })
+      this.$http.post(API.domain + "VotePosterRegenerate", {
+        voteId: this.popId,
+        openid: row.openid,
+      }).then(res => {
+        if (res.code === 200) {
+          this.$message.success('海报已重新生成')
+          if (res.data && res.data.poster_url) {
+            this.$set(row, 'poster_url', res.data.poster_url)
+          }
+        } else {
+          this.$message.error(res.msg ? res.msg : '生成失败')
+        }
+      }).catch(error => {
+        this.$message.error('生成失败')
+      }).finally(() => {
+        posterLoading.close()
+        this.posterRegenerating = false
+      });
+    },
+
     changeAward(item) {
       this.popAwardParams.awardType = item.award_type
       this.popAwardParams.money = item.money
@@ -713,4 +853,11 @@ export default {
   },
 }
 </script>
-<style lang='scss' scoped></style>
+<style lang='scss' scoped>
+.form-tip {
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+</style>

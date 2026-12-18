@@ -45,6 +45,17 @@
 
           </el-form-item>
 
+      <el-form-item label="海报背景图：" prop="poster_bg_img">
+            <UploadSingleImg
+                uploadName="poster_bg_img"
+                :imgUrl="popParams.poster_bg_img"
+                :ossToken="aliyunOssToken"
+                @updateOssToken="updateOssToken"
+                @selectImg = "selectImg"
+              />
+            <div class="form-tip">用于生成邀请投票海报，留空则不提供海报分享</div>
+          </el-form-item>
+
 
       <el-form-item label="活动说明：" prop="content">
         <tinymce ref="tinymce" v-model="popParams.content" :width="700" :height="300" />
@@ -91,6 +102,41 @@
           <el-radio :label="3">案例征集</el-radio>
           <el-radio :label="4">评委打分</el-radio>
         </el-radio-group>
+      </el-form-item>
+
+      <el-form-item label="投票方式：" prop="vote_select_type" v-if="popParams.vote_type == 1">
+        <el-radio-group v-model="popParams.vote_select_type">
+          <el-radio :label="1">单选（每人限投一个案例）</el-radio>
+          <el-radio :label="2">多选</el-radio>
+        </el-radio-group>
+      </el-form-item>
+
+      <el-form-item label="投票限制：" prop="vote_rule_type" v-if="popParams.vote_type == 1">
+        <el-radio-group v-model="popParams.vote_rule_type">
+          <el-radio :label="1">每人一票（忽略下方票数限制）</el-radio>
+          <el-radio :label="2">灵活投票（按票数限制）</el-radio>
+        </el-radio-group>
+      </el-form-item>
+
+      <el-form-item label="最多可投案例数：" prop="max_select_count" v-if="popParams.vote_type == 1 && popParams.vote_select_type == 2">
+        <el-input-number v-model="popParams.max_select_count" :min="0" :max="100"></el-input-number>
+        <div class="form-tip">多选时每人最多可投的案例数量，0 表示不限制</div>
+      </el-form-item>
+
+      <el-form-item label="每人每案例总票数：" prop="vote_total_limit" v-if="popParams.vote_type == 1 && popParams.vote_rule_type == 2">
+        <el-input-number v-model="popParams.vote_total_limit" :min="1" :max="10000"></el-input-number>
+        <div class="form-tip">同一用户对同一案例累计可投票数，至少 1 票</div>
+      </el-form-item>
+
+      <el-form-item label="每人每案例每日票数：" prop="vote_daily_limit" v-if="popParams.vote_type == 1 && popParams.vote_rule_type == 2">
+        <el-input-number v-model="popParams.vote_daily_limit" :min="1" :max="10000"></el-input-number>
+        <div class="form-tip">同一用户对同一案例每天可投票数，至少 1 票，且不能大于总票数</div>
+      </el-form-item>
+
+      <el-form-item label="管理员白名单：" prop="admin_openids">
+        <el-input type="textarea" v-model="popParams.admin_openids" style="width:600px;" :rows="3"
+          placeholder="多个 openid 用英文逗号分隔，命中者可在 H5 报名页创建模拟案例"></el-input>
+        <div class="form-tip">仅白名单内的微信用户，访问带 admin=1 的报名链接时才能创建模拟案例</div>
       </el-form-item>
 
       <el-form-item label="排序模式：" prop="sort_type" v-if="popParams.vote_type == 4">
@@ -222,9 +268,6 @@ export default {
       multiple: false,
       limit: 1,
       rules: {
-        place_id: [
-          { required: true, message: '请选择渠道', trigger: 'change' }
-        ],
         title: [
           { required: true, message: '请输入活动名称', trigger: 'change' }
         ],
@@ -340,9 +383,40 @@ export default {
       }
     },
     submitForm(formName) {
+      if (this.rollType == 1 && !this.popParams.place_id) {
+        this.$message.error('请选择渠道');
+        return;
+      }
       if (this.popParams.auth_type == 1 && this.popParams.limit_business_type != 1 && this.popParams.limit_retail_type != 1 && this.popParams.limit_clinic_type != 1) {
         this.$message.error('请至少选择一个限制的行业类型');
         return;
+      }
+      // 按当前规则清理不生效字段，避免隐藏字段残留旧值
+      if (this.popParams.vote_type == 1) {
+        if (this.popParams.vote_rule_type == 1) {
+          this.popParams.vote_total_limit = 1
+          this.popParams.vote_daily_limit = 1
+        }
+        if (this.popParams.vote_select_type == 1) {
+          this.popParams.max_select_count = 0
+        }
+        if (this.popParams.vote_rule_type == 2) {
+          const totalLimit = Number(this.popParams.vote_total_limit)
+          const dailyLimit = Number(this.popParams.vote_daily_limit)
+          if (!totalLimit || !dailyLimit || dailyLimit > totalLimit) {
+            this.$message.error('灵活投票的每日票数必须大于 0 且不能大于总票数')
+            return
+          }
+        }
+      } else {
+        this.popParams.vote_select_type = 1
+        this.popParams.vote_rule_type = 1
+        this.popParams.max_select_count = 0
+        this.popParams.vote_total_limit = 1
+        this.popParams.vote_daily_limit = 1
+      }
+      if (this.popParams.admin_openids) {
+        this.popParams.admin_openids = this.popParams.admin_openids.replace(/，/g, ',').replace(/\s+/g, '')
       }
       this.$refs[formName].validate((valid, object) => {
         if (valid  && this.popParams.imgs && this.popParams.start_time <= this.popParams.end_time && this.popParams.vote_start_time <= this.popParams.vote_end_time
@@ -400,4 +474,11 @@ export default {
   },
 }
 </script>
-<style lang='scss' scoped></style>
+<style lang='scss' scoped>
+.form-tip {
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+</style>

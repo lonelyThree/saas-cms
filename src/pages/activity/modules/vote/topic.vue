@@ -185,6 +185,7 @@
         :page-size.sync="listQuery.limit"
         layout="prev, pager, next, jumper, sizes, ->, total"
         @current-change="handleCurrentChange"
+        @size-change="handleSizeChange"
         />
       <el-dialog :visible.sync="showPopFlag" :title="popPopTitle" width="60%">
 
@@ -419,19 +420,26 @@ export default {
       this.showPopFlag = true
     },
     editClick(row) {
-      this.popParams = row
+      this.popParams = { ...row }
       if(row.type != 1 && row.type != 2) {
         this.popParams.answers = []
       } else {
-
-        this.popParams.answers = JSON.parse(row.answers)
-
+        try {
+          this.popParams.answers = row.answers ? JSON.parse(row.answers) : []
+        } catch (e) {
+          this.popParams.answers = []
+        }
       }
       this.popPopTitle = '编辑表单'
       this.showPopFlag = true
     },
     handleCurrentChange(page){
       this.listQuery.page = page
+      this.getQuestionList()
+    },
+    handleSizeChange(limit){
+      this.listQuery.page = 1
+      this.listQuery.limit = limit
       this.getQuestionList()
     },
     getQuestionList() {

@@ -63,7 +63,7 @@ export default {
         getArea() {
             this.$http.get(API.voteArea+"?id="+ this.popId).then(res => {
                 if (res.code === 200) {
-                    this.selectList = res.data.trim(',').split(',')
+                    this.selectList = String(res.data || '').split(',').filter(Boolean)
                     this.listLoading = false
                 } else {
                     this.$message.error(res.msg ? res.msg : '获取区域失败')
@@ -72,7 +72,7 @@ export default {
                     }, 1000);
                 }
             }).catch(error => {
-                this.$message.error(res.msg ? res.msg : '获取区域失败')
+                this.$message.error((error && error.msg) ? error.msg : '获取区域失败')
                 setTimeout(() => {
                     this.close()
                 }, 1000);

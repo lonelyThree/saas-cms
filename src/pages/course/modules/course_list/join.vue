@@ -279,38 +279,37 @@ export default {
       })
     },
     download() {
-      this.$http.download(API.courseUserExport,{...this.listQuery}).then(res => {
-        if (res.status != 200) {
+      this.$http.download(API.courseUserExport, { ...this.listQuery }).then(res => {
+        if (!res || res.status != 200 || !res.data) {
           this.$message.error('导出失败')
           return
         }
-        if (res.data.type == 'application/json') {
-          let reader = new FileReader();
+        if (String(res.data.type || '').indexOf('application/json') === 0) {
+          const reader = new FileReader();
           reader.readAsText(res.data, "utf-8");
-        reader.onload = (e) => {
-      let readerres = reader.result;
-      let parseObj  = JSON.parse(readerres);
-      this.$message.error(parseObj.msg?parseObj.msg:'导出失败')
-    };
-    return
-    
-          
+          reader.onload = () => {
+            const parseObj = JSON.parse(reader.result || '{}');
+            this.$message.error(parseObj.msg ? parseObj.msg : '导出失败')
+          };
+          return
         }
-        let fileName = decodeURIComponent(res.headers["content-disposition"].split("=")[1])
-        if (!res.data) { //data为axios返回的文件流
+        const disposition = res.headers && res.headers["content-disposition"]
+        if (!disposition) {
           this.$message.error('导出失败')
           return
         }
+        const fileName = decodeURIComponent(disposition.split("=")[1])
         const file = new Blob([res.data], { type: "application/vnd.ms-excel;charset=utf-8" });
         const url = URL.createObjectURL(file);
         const a = document.createElement("a");
-            a.style.display = 'none'
-            a.href = url // 指定下载链接
-            a.download = fileName //指定下载文件名
-            a.click() //触发下载
-            URL.revokeObjectURL(a.href) //释放URL对象
+        a.style.display = 'none'
+        a.href = url
+        a.download = fileName
+        a.click()
+        URL.revokeObjectURL(a.href)
+      }).catch(error => {
+        this.$message.error('导出失败')
       })
-      
     }
   },
 }

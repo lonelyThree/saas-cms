@@ -443,36 +443,37 @@ export default {
       })
     },
     showTopicClick(row, topicType) {
-       // ✅ 取消上一个还在飞行中的请求
-    if (this.abortController) {
-      this.abortController.abort();
-    }
-     this.abortController = new AbortController();
+      if (this.abortController) {
+        this.abortController.abort();
+      }
+      const controller = new AbortController();
+      this.abortController = controller;
       this.topicDrawer.visible = true
       this.topicDrawer.loading = true
-       this.topicDrawer.infoList = [];
-       this.topicDrawer.popTitle = row.username + '【' + row.store_name +  '】'+(topicType == 1 ? '到店表单详情' : '离店表单详情')
-      this.$http.get(API.domain+"CounterCheckInFormInfo",{checkInLogId:row.id, counterId:row.counter_id, topicType: topicType}, { signal: this.abortController.signal }).then(res => {
+      this.topicDrawer.infoList = [];
+      this.topicDrawer.popTitle = row.username + '【' + row.store_name + '】' + (topicType == 1 ? '到店表单详情' : '离店表单详情')
+      this.$http.get(API.domain + "CounterCheckInFormInfo", { checkInLogId: row.id, counterId: row.counter_id, topicType: topicType }, { signal: controller.signal }).then(res => {
+        if (controller !== this.abortController) {
+          return
+        }
         if (res.code == 200) {
           this.topicDrawer.infoList = res.data
-          this.topicDrawer.visible = true
         } else {
           this.$message.error(res.msg)
         }
         this.topicDrawer.loading = false
-      }) .catch(err => {
-        // 5️⃣ 区分主动取消和真正的网络错误
-        if (axios.isCancel(err) || (err && err.code === 'ERR_CANCELED')) {
-          // 主动取消的请求，什么都不做，静默处理
-          return;
+      }).catch(err => {
+        if (controller !== this.abortController || (err && err.code === 'ERR_CANCELED')) {
+          return
         }
         this.$message.error('网络请求失败，请重试');
-      })
-      .finally(() => {
-        this.topicDrawer.loading = false;
+      }).finally(() => {
+        if (controller === this.abortController) {
+          this.topicDrawer.loading = false;
+        }
       });
-
-    } ,// 关闭抽屉时也取消请求
+    },
+    // 关闭抽屉时也取消请求
   closeTopicDrawer() {
     // console.log('closeTopicDrawer===closeTopicDrawer');
     if (this.abortController) {
@@ -485,38 +486,37 @@ export default {
   },
 
   download() {
-      this.$http.download(API.domain+"CounterCheckInLogExport",{...this.listQuery}).then(res => {
-        if (res.status != 200) {
+      this.$http.download(API.domain + "CounterCheckInLogExport", { ...this.listQuery }).then(res => {
+        if (!res || res.status != 200 || !res.data) {
           this.$message.error('导出失败')
           return
         }
-        if (res.data.type == 'application/json') {
-          let reader = new FileReader();
+        if (String(res.data.type || '').indexOf('application/json') === 0) {
+          const reader = new FileReader();
           reader.readAsText(res.data, "utf-8");
-        reader.onload = (e) => {
-      let readerres = reader.result;
-      let parseObj  = JSON.parse(readerres);
-      this.$message.error(parseObj.msg?parseObj.msg:'导出失败')
-    };
-    return
-
-
+          reader.onload = () => {
+            const parseObj = JSON.parse(reader.result || '{}');
+            this.$message.error(parseObj.msg ? parseObj.msg : '导出失败')
+          };
+          return
         }
-        let fileName = decodeURIComponent(res.headers["content-disposition"].split("=")[1])
-        if (!res.data) { //data为axios返回的文件流
+        const disposition = res.headers && res.headers["content-disposition"]
+        if (!disposition) {
           this.$message.error('导出失败')
           return
         }
+        const fileName = decodeURIComponent(disposition.split("=")[1])
         const file = new Blob([res.data], { type: "application/vnd.ms-excel;charset=utf-8" });
         const url = URL.createObjectURL(file);
         const a = document.createElement("a");
-            a.style.display = 'none'
-            a.href = url // 指定下载链接
-            a.download = fileName //指定下载文件名
-            a.click() //触发下载
-            URL.revokeObjectURL(a.href) //释放URL对象
+        a.style.display = 'none'
+        a.href = url
+        a.download = fileName
+        a.click()
+        URL.revokeObjectURL(a.href)
+      }).catch(error => {
+        this.$message.error('导出失败')
       })
-
     },
   },
 }
