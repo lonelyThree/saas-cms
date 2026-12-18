@@ -104,31 +104,31 @@
         </el-radio-group>
       </el-form-item>
 
-      <el-form-item label="投票方式：" prop="vote_select_type">
+      <el-form-item label="投票方式：" prop="vote_select_type" v-if="popParams.vote_type == 1">
         <el-radio-group v-model="popParams.vote_select_type">
           <el-radio :label="1">单选（每人限投一个案例）</el-radio>
           <el-radio :label="2">多选</el-radio>
         </el-radio-group>
       </el-form-item>
 
-      <el-form-item label="投票限制：" prop="vote_rule_type">
+      <el-form-item label="投票限制：" prop="vote_rule_type" v-if="popParams.vote_type == 1">
         <el-radio-group v-model="popParams.vote_rule_type">
           <el-radio :label="1">每人一票（忽略下方票数限制）</el-radio>
           <el-radio :label="2">灵活投票（按票数限制）</el-radio>
         </el-radio-group>
       </el-form-item>
 
-      <el-form-item label="最多可投案例数：" prop="max_select_count" v-if="popParams.vote_select_type == 2">
+      <el-form-item label="最多可投案例数：" prop="max_select_count" v-if="popParams.vote_type == 1 && popParams.vote_select_type == 2">
         <el-input-number v-model="popParams.max_select_count" :min="0" :max="100"></el-input-number>
         <div class="form-tip">多选时每人最多可投的案例数量，0 表示不限制</div>
       </el-form-item>
 
-      <el-form-item label="每人每案例总票数：" prop="vote_total_limit" v-if="popParams.vote_rule_type == 2">
+      <el-form-item label="每人每案例总票数：" prop="vote_total_limit" v-if="popParams.vote_type == 1 && popParams.vote_rule_type == 2">
         <el-input-number v-model="popParams.vote_total_limit" :min="1" :max="10000"></el-input-number>
         <div class="form-tip">同一用户对同一案例累计可投票数，至少 1 票</div>
       </el-form-item>
 
-      <el-form-item label="每人每案例每日票数：" prop="vote_daily_limit" v-if="popParams.vote_rule_type == 2">
+      <el-form-item label="每人每案例每日票数：" prop="vote_daily_limit" v-if="popParams.vote_type == 1 && popParams.vote_rule_type == 2">
         <el-input-number v-model="popParams.vote_daily_limit" :min="1" :max="10000"></el-input-number>
         <div class="form-tip">同一用户对同一案例每天可投票数，至少 1 票，且不能大于总票数</div>
       </el-form-item>
@@ -392,23 +392,31 @@ export default {
         return;
       }
       // 按当前规则清理不生效字段，避免隐藏字段残留旧值
-      if (this.popParams.vote_rule_type == 1) {
+      if (this.popParams.vote_type == 1) {
+        if (this.popParams.vote_rule_type == 1) {
+          this.popParams.vote_total_limit = 1
+          this.popParams.vote_daily_limit = 1
+        }
+        if (this.popParams.vote_select_type == 1) {
+          this.popParams.max_select_count = 0
+        }
+        if (this.popParams.vote_rule_type == 2) {
+          const totalLimit = Number(this.popParams.vote_total_limit)
+          const dailyLimit = Number(this.popParams.vote_daily_limit)
+          if (!totalLimit || !dailyLimit || dailyLimit > totalLimit) {
+            this.$message.error('灵活投票的每日票数必须大于 0 且不能大于总票数')
+            return
+          }
+        }
+      } else {
+        this.popParams.vote_select_type = 1
+        this.popParams.vote_rule_type = 1
+        this.popParams.max_select_count = 0
         this.popParams.vote_total_limit = 1
         this.popParams.vote_daily_limit = 1
       }
-      if (this.popParams.vote_select_type == 1) {
-        this.popParams.max_select_count = 0
-      }
       if (this.popParams.admin_openids) {
         this.popParams.admin_openids = this.popParams.admin_openids.replace(/，/g, ',').replace(/\s+/g, '')
-      }
-      if (this.popParams.vote_rule_type == 2) {
-        const totalLimit = Number(this.popParams.vote_total_limit)
-        const dailyLimit = Number(this.popParams.vote_daily_limit)
-        if (!totalLimit || !dailyLimit || dailyLimit > totalLimit) {
-          this.$message.error('灵活投票的每日票数必须大于 0 且不能大于总票数')
-          return
-        }
       }
       this.$refs[formName].validate((valid, object) => {
         if (valid  && this.popParams.imgs && this.popParams.start_time <= this.popParams.end_time && this.popParams.vote_start_time <= this.popParams.vote_end_time
