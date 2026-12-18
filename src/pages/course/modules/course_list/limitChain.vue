@@ -38,7 +38,7 @@
         <template slot-scope="{row}">
 
 
-          <el-button type="danger" class="op-btn" plain size="mini" :loading="openLoading"
+          <el-button type="danger" class="op-btn op-danger" plain size="mini" :loading="openLoading"
             @click="statusClick(row, 2, '禁用')" v-if="row.status == 1">
             禁用
           </el-button>

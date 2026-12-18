@@ -114,7 +114,8 @@
       <el-table-column
         align="center"
         label="操作"
-        fixed="right" width="160"
+        fixed="right"
+        width="200"
        class-name="operation-cell">
         <template slot-scope="{row}">
 
@@ -126,7 +127,7 @@
               编辑
             </el-button>
 
-            <el-button type="text" size="mini" class="op-btn"
+            <el-button type="text" size="mini" class="op-btn op-danger"
             :loading="openLoading"
             @click="statusClick(row, 2, '下架')"
             v-if="row.status == 1 || row.status == 9"

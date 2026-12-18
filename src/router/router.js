@@ -5,6 +5,7 @@ Vue.use(Router)
 import storage from '@/assets/js/storage'
 
 import Login from '@/pages/layout/Login'
+import Register from '@/pages/layout/Register'
 
 import Index from './router-index'
 import Place from './router-place'
@@ -36,6 +37,14 @@ export var appRouter = [
         },
         component: Login,
     },
+    {
+        path: '/register',
+        name: 'Register',
+        meta: {
+            title: '注册',
+        },
+        component: Register,
+    },
     ...Index,
     ...Place,
     ...Commany,
@@ -64,16 +73,16 @@ const router = new Router({
 router.beforeEach((to, from, next) => {
     console.info('router---router' , to, from)
     // PE: pharmacy enterprise
+    const isPublic = to.name == 'Login' || to.name == 'Register'
     if (storage.get('PE_USER_INFO')) {
-        if (to.name == 'Login') {
-            
+        if (isPublic) {
             console.info('has login')
             next({ name: 'Index' })
         } else {
             next()
         }
     } else {
-        if (to.name == 'Login') {
+        if (isPublic) {
             next()
         } else {
             next({ name: 'Login' })

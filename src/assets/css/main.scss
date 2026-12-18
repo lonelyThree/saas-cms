@@ -356,8 +356,7 @@ input::-webkit-inner-spin-button {
   display: flex;
   flex-direction: column;
   gap: 0;
-  height: 100%;
-  min-height: 0;
+  min-height: 100%;
   box-sizing: border-box;
 
   .cms-list-filter-card {
@@ -372,15 +371,14 @@ input::-webkit-inner-spin-button {
   }
 
   .cms-list-table-card {
-    flex: 1;
-    min-height: 0;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     padding: 12px 0 0;
     background: transparent;
     border-radius: 0;
     box-shadow: none;
-    overflow: hidden;
+    overflow: visible;
   }
 
   // 检索表单：紧凑 inline 横排，控件定宽挨着排
@@ -458,8 +456,6 @@ input::-webkit-inner-spin-button {
 
   // 表格：去全部边框、表头浅灰、左对齐、统一行高、hover 色
   .el-table {
-    flex: 1;
-    min-height: 0;
     font-size: 13px;
 
     &::before,

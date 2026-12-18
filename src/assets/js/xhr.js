@@ -31,15 +31,15 @@ axios.interceptors.response.use(
     }
 )
 
-function processResponse(res) {
+function processResponse(res, isPublic) {
     if (res && res.status && res.status == 200) {
-        if (res.data.code == 1001) {
+        if (res.data.code == 1001 && !isPublic) {
             if ($storage.get('PE_USER_INFO')) {
                 $storage.clear()
                 $store.dispatch('clearMenuList')
                 $router.push({ name: 'Login' })
-                return { msg: '登录已过期，请重新登录' }
             }
+            return { msg: '登录已过期，请重新登录' }
         } else {
             return res.data
         }
@@ -49,18 +49,27 @@ function processResponse(res) {
     }
 }
 
-var post = (url, data, config = {}) => {
+function normalizeRequestArg(arg) {
+    if (typeof arg === 'boolean') {
+        return { isPublic: arg, config: {} }
+    }
+    return { isPublic: false, config: arg || {} }
+}
+
+var post = (url, data, arg = {}) => {
+    const { isPublic, config } = normalizeRequestArg(arg)
     return axios({
         method: 'post',
         url: url,
         data: data,
         ...config,
     }).then(res => {
-        return processResponse(res)
+        return processResponse(res, isPublic)
     })
 }
 
-var get = (url, params, config = {}) => {
+var get = (url, params, arg = {}) => {
+    const { isPublic, config } = normalizeRequestArg(arg)
     return axios({
         method: 'get',
         url: url,
@@ -68,7 +77,7 @@ var get = (url, params, config = {}) => {
         ...config,
     }).then(res => {
         // console.log("get-get-get-url", res)
-        return processResponse(res)
+        return processResponse(res, isPublic)
     })
 }
 

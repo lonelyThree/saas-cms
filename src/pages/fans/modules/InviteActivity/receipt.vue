@@ -97,7 +97,8 @@
           <span v-else>{{ scope.row[item.key] }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="操作" fixed="right" width="160" class-name="operation-cell">
+      <el-table-column align="center" label="操作" fixed="right"
+      width="200" class-name="operation-cell">
         <template slot-scope="{row}">
 
 
@@ -116,7 +117,7 @@
 
             </el-button>
 
-            <el-dropdown trigger="click">
+            <el-dropdown trigger="click" v-if="(row.award_status == 7) || (row.status == 3) || (row.status == 1 || row.status == 4) || (row.products) || (popParams.type == 2 && row.warehouse_status == 1)">
 
               <el-button type="text" size="mini" class="op-btn op-more">更多<i class="el-icon-arrow-down el-icon--right"></i></el-button>
 

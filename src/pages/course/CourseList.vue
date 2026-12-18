@@ -101,6 +101,7 @@
         align="center"
         :label="item.label"
         :width="item.width"
+        :min-width="item.width ? undefined : '90px'"
         :prop="item.key"
       >
       <template slot-scope="scope">
@@ -149,15 +150,16 @@
       <el-table-column
         align="center"
         label="操作"
-        fixed="right" width="160"
-       class-name="operation-cell">
+        fixed="right"
+        :width="200"
+        class-name="operation-cell">
         <template slot-scope="{row}">
 
 
 
           <div class="operation-actions">
 
-            <el-button type="text" size="mini" class="op-btn"
+            <el-button type="text" size="mini" class="op-btn op-danger"
             :loading="openLoading"
             @click="statusClick(row, 3, '下架')"
             v-if="row.status == 1"
