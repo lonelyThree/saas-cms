@@ -246,9 +246,15 @@ export default {
   background: #fff;
   border-top: 1px solid #ebeef5;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  flex-wrap: nowrap;
+  gap: 0.3rem;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+}
+.drawer-op-bar .el-button {
+  flex: 1;
+  min-width: 0;
+  margin-left: 0 !important;
+  padding: 7px 2px;
 }
 
 /* ============ 列表 ============ */
