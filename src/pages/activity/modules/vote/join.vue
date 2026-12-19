@@ -127,7 +127,7 @@
                <el-dropdown-menu slot="dropdown">
                  <el-dropdown-item @click.native="reviewClick(row)">人工审核</el-dropdown-item>
                  <el-dropdown-item @click.native="sendClick(row)" v-if="row.award_id < 1">发放奖项</el-dropdown-item>
-                 <el-dropdown-item @click.native="voteNumEditClick(row)" v-if="popParams.vote_type == 2">评分</el-dropdown-item>
+                 <el-dropdown-item @click.native="voteNumEditClick(row)" v-if="popParams.vote_type == 2 || popParams.vote_type == 4">评分</el-dropdown-item>
                  <el-dropdown-item @click.native="displayVoteNumEditClick(row)">编辑展示票数</el-dropdown-item>
                  <el-dropdown-item @click.native="posterRegenerateClick(row)">重新生成海报</el-dropdown-item>
                </el-dropdown-menu>
@@ -141,7 +141,21 @@
       :page-size.sync="listQuery.limit" layout="prev, pager, next, jumper, ->, sizes, total"
       @current-change="handleCurrentChange" @size-change="handleSizeChange" />
 
-       <TopicDrawer :popTitle="topicDrawer.popTitle" :visible.sync="topicDrawer.visible" :infoList="topicDrawer.infoList" :loading="topicDrawer.loading" @closeDrawer="closeTopicDrawer" />
+       <TopicDrawer
+        :popTitle="topicDrawer.popTitle"
+        :visible.sync="topicDrawer.visible"
+        :infoList="topicDrawer.infoList"
+        :loading="topicDrawer.loading"
+        :showActions="topicDrawer.showActions"
+        :showScore="topicDrawer.showScore"
+        :showAward="topicDrawer.showAward"
+        :auditConfig="topicDrawer.auditConfig"
+        :reasonList="reasonList"
+        :saving="topicDrawer.saving"
+        :awarding="topicDrawer.awarding"
+        @closeDrawer="closeTopicDrawer"
+        @saveAudit="saveAuditFromDrawer"
+        @award="awardFromDrawer" />
 
       <el-dialog :visible.sync="showReviewPopFlag" :title="popReviewTitle" width="60%">
          <el-form :model="popReviewParams" :rules="reviewRules" ref="revieWForm" label-width="180px">
@@ -337,6 +351,13 @@ export default {
         infoList: [],
         loading: false,
         popTitle: '详情',
+        showActions: false,
+        showScore: false,
+        showAward: false,
+        saving: false,
+        awarding: false,
+        auditConfig: {},
+        row: null,
       },
       abortController : null,
 
@@ -576,6 +597,15 @@ export default {
       this.topicDrawer.loading = true
       this.topicDrawer.infoList = [];
       this.topicDrawer.popTitle = row.user_name + '【' + row.storeName + '】' + (topicType == 1 ? '报名表单详情' : '问卷表单详情')
+      this.topicDrawer.row = row
+      this.topicDrawer.showActions = topicType == 1
+      this.topicDrawer.showScore = this.popParams.vote_type == 2 || this.popParams.vote_type == 4
+      this.topicDrawer.showAward = row.award_id < 1
+      this.topicDrawer.auditConfig = {
+        opType: row.status || 1,
+        reason: row.audit_reason || '',
+        voteNum: row.vote_num || 1,
+      }
       this.$http.get(API.domain + "VoteUserFormInfo", { voteId: row.vote_id, openid: row.openid, topicType: topicType }, { signal: controller.signal }).then(res => {
         if (controller !== this.abortController) {
           return
@@ -607,6 +637,41 @@ export default {
     this.topicDrawer.visible = false;
     this.topicDrawer.loading = false;
     this.topicDrawer.infoList = [];
+  },
+  // 抽屉内审核 + 评分一起保存（后端一条 UPDATE，不加事务）
+  saveAuditFromDrawer(form) {
+    const row = this.topicDrawer.row
+    if (!row) return
+    const params = {
+      voteId: row.vote_id,
+      openid: row.openid,
+      opType: form.opType,
+      reason: form.reason || '',
+    }
+    if (this.topicDrawer.showScore) {
+      params.voteNum = form.voteNum
+    }
+    this.topicDrawer.saving = true
+    this.$http.post(API.domain + "VoteUserAuditSave", params).then(res => {
+      if (res.code === 200) {
+        this.$message.success('保存成功')
+        this.topicDrawer.visible = false
+        this.getList()
+      } else {
+        this.$message.error(res.msg ? res.msg : '保存失败')
+      }
+      this.topicDrawer.saving = false
+    }).catch(() => {
+      this.$message.error('保存失败')
+      this.topicDrawer.saving = false
+    })
+  },
+  // 抽屉内发放奖项：复用现有发奖弹窗
+  awardFromDrawer() {
+    const row = this.topicDrawer.row
+    if (!row) return
+    this.topicDrawer.visible = false
+    this.sendClick(row)
   },
     submitReviewForm(formName) {
       this.popReviewParams.voteId = this.popId

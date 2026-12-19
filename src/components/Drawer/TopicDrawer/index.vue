@@ -86,6 +86,33 @@
 
     <!-- 空数据 -->
     <el-empty v-else description="暂无数据" />
+
+    <!-- 底部操作区：审核 + 评分 / 发奖 -->
+    <div class="drawer-actions" v-if="!loading && showActions">
+      <el-divider content-position="left">审核与评分</el-divider>
+      <el-form :model="actionForm" label-width="90px" size="small">
+        <el-form-item label="审核状态">
+          <el-radio-group v-model="actionForm.opType">
+            <el-radio :label="1">审核通过展示</el-radio>
+            <el-radio :label="2">待审核</el-radio>
+            <el-radio :label="3">审核失败</el-radio>
+            <el-radio :label="4">审核通过不展示</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="驳回原因" v-if="actionForm.opType != 1">
+          <el-select v-model="actionForm.reason" filterable allow-create placeholder="请选择或输入原因" style="width:100%">
+            <el-option v-for="r in reasonList" :key="r" :label="r" :value="r" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="评分" v-if="showScore">
+          <el-input-number v-model="actionForm.voteNum" :min="1" :max="10000" controls-position="right" style="width:100%" />
+        </el-form-item>
+      </el-form>
+      <div class="drawer-actions-btns">
+        <el-button type="primary" size="small" :loading="saving" @click="onSave">保存审核/评分</el-button>
+        <el-button type="success" size="small" :loading="awarding" v-if="showAward" @click="onAward">发放奖项</el-button>
+      </div>
+    </div>
   </el-drawer>
 </template>
 
@@ -109,6 +136,51 @@ export default {
       type: String,
       default: '详情',
     },
+    showActions: {
+      type: Boolean,
+      default: false,
+    },
+    showScore: {
+      type: Boolean,
+      default: false,
+    },
+    showAward: {
+      type: Boolean,
+      default: false,
+    },
+    auditConfig: {
+      type: Object,
+      default: () => ({}),
+    },
+    reasonList: {
+      type: Array,
+      default: () => ['内容不符合要求', '资料不完整', '重复报名', '其他原因'],
+    },
+    saving: {
+      type: Boolean,
+      default: false,
+    },
+    awarding: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  data() {
+    return {
+      actionForm: { opType: 1, reason: '', voteNum: 1 },
+    };
+  },
+  watch: {
+    auditConfig: {
+      immediate: true,
+      handler(val) {
+        if (val && val.opType) {
+          this.actionForm.opType = val.opType;
+          this.actionForm.reason = val.reason || '';
+          this.actionForm.voteNum = val.voteNum || 1;
+        }
+      },
+    },
   },
   computed: {
     drawerVisible: {
@@ -123,6 +195,16 @@ export default {
   methods: {
     closeDrawer() {
       this.$emit('closeDrawer');
+    },
+    onSave() {
+      if (this.actionForm.opType != 1 && !this.actionForm.reason) {
+        this.$message.error('请填写驳回原因');
+        return;
+      }
+      this.$emit('saveAudit', { ...this.actionForm });
+    },
+    onAward() {
+      this.$emit('award');
     },
   },
 };
@@ -216,6 +298,20 @@ export default {
   color: #999;
   font-size: 13px;
   margin-top: 0.8rem;
+}
+
+/* ============ 底部审核/评分/发奖操作区 ============ */
+.drawer-actions {
+  padding: 0 0.75rem 1rem;
+}
+.drawer-actions-btns {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.drawer-actions-btns .el-button {
+  flex: 1;
+  margin-left: 0 !important;
 }
 
 /* ============ 列表 ============ */
