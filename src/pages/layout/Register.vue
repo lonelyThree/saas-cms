@@ -462,8 +462,12 @@ export default {
         })
     },
     fetchCaptcha() {
+      if (!this.registerId) {
+        this.beginRegister(() => this.fetchCaptcha())
+        return
+      }
       this.$http
-        .get(API.registerCaptcha, {}, true)
+        .get(API.registerCaptcha, { registerId: this.registerId }, true)
         .then(res => {
           if (res && res.code == 200 && res.data && res.data.image) {
             this.captchaId = res.data.captchaId
