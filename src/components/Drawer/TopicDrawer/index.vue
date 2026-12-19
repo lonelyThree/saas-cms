@@ -86,6 +86,15 @@
 
     <!-- 空数据 -->
     <el-empty v-else description="暂无数据" />
+
+    <!-- 底部操作条：与列表「更多」一致，点击复用原弹窗 -->
+    <div class="drawer-op-bar" v-if="!loading && opRow">
+      <el-button type="primary" size="mini" @click="emitAction('review')">人工审核</el-button>
+      <el-button type="success" size="mini" v-if="opRow.award_id < 1" @click="emitAction('award')">发放奖项</el-button>
+      <el-button size="mini" v-if="voteType == 2" @click="emitAction('score')">评分</el-button>
+      <el-button size="mini" @click="emitAction('displayVoteNum')">编辑展示票数</el-button>
+      <el-button size="mini" @click="emitAction('poster')">重新生成海报</el-button>
+    </div>
   </el-drawer>
 </template>
 
@@ -109,6 +118,14 @@ export default {
       type: String,
       default: '详情',
     },
+    opRow: {
+      type: Object,
+      default: null,
+    },
+    voteType: {
+      type: [Number, String],
+      default: 0,
+    },
   },
   computed: {
     drawerVisible: {
@@ -123,6 +140,9 @@ export default {
   methods: {
     closeDrawer() {
       this.$emit('closeDrawer');
+    },
+    emitAction(action) {
+      this.$emit('action', action);
     },
   },
 };
@@ -216,6 +236,19 @@ export default {
   color: #999;
   font-size: 13px;
   margin-top: 0.8rem;
+}
+
+/* ============ 底部操作条（悬浮） ============ */
+.drawer-op-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 0.6rem 0.75rem;
+  background: #fff;
+  border-top: 1px solid #ebeef5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
 }
 
 /* ============ 列表 ============ */

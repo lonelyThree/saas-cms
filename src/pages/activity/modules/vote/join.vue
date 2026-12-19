@@ -141,7 +141,15 @@
       :page-size.sync="listQuery.limit" layout="prev, pager, next, jumper, ->, sizes, total"
       @current-change="handleCurrentChange" @size-change="handleSizeChange" />
 
-       <TopicDrawer :popTitle="topicDrawer.popTitle" :visible.sync="topicDrawer.visible" :infoList="topicDrawer.infoList" :loading="topicDrawer.loading" @closeDrawer="closeTopicDrawer" />
+       <TopicDrawer
+        :popTitle="topicDrawer.popTitle"
+        :visible.sync="topicDrawer.visible"
+        :infoList="topicDrawer.infoList"
+        :loading="topicDrawer.loading"
+        :opRow="topicDrawer.row"
+        :voteType="popParams.vote_type"
+        @closeDrawer="closeTopicDrawer"
+        @action="handleDrawerAction" />
 
       <el-dialog :visible.sync="showReviewPopFlag" :title="popReviewTitle" width="60%">
          <el-form :model="popReviewParams" :rules="reviewRules" ref="revieWForm" label-width="180px">
@@ -337,6 +345,7 @@ export default {
         infoList: [],
         loading: false,
         popTitle: '详情',
+        row: null,
       },
       abortController : null,
 
@@ -575,6 +584,7 @@ export default {
       this.topicDrawer.visible = true
       this.topicDrawer.loading = true
       this.topicDrawer.infoList = [];
+      this.topicDrawer.row = row
       this.topicDrawer.popTitle = row.user_name + '【' + row.storeName + '】' + (topicType == 1 ? '报名表单详情' : '问卷表单详情')
       this.$http.get(API.domain + "VoteUserFormInfo", { voteId: row.vote_id, openid: row.openid, topicType: topicType }, { signal: controller.signal }).then(res => {
         if (controller !== this.abortController) {
@@ -607,6 +617,24 @@ export default {
     this.topicDrawer.visible = false;
     this.topicDrawer.loading = false;
     this.topicDrawer.infoList = [];
+    this.topicDrawer.row = null;
+  },
+  // 抽屉底部操作：关闭抽屉后复用列表「更多」的原有方法/弹窗
+  handleDrawerAction(action) {
+    const row = this.topicDrawer.row
+    if (!row) return
+    this.closeTopicDrawer()
+    if (action === 'review') {
+      this.reviewClick(row)
+    } else if (action === 'award') {
+      this.sendClick(row)
+    } else if (action === 'score') {
+      this.voteNumEditClick(row)
+    } else if (action === 'displayVoteNum') {
+      this.displayVoteNumEditClick(row)
+    } else if (action === 'poster') {
+      this.posterRegenerateClick(row)
+    }
   },
     submitReviewForm(formName) {
       this.popReviewParams.voteId = this.popId
